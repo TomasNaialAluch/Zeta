@@ -1,6 +1,11 @@
 import Photo from '@/components/ui/Photo'
+import {pageMeta} from '@/lib/seo'
 
-export const metadata = {title: 'Damián Lezcano'}
+export const metadata = pageMeta({
+  title: 'Damián Lezcano, chef privado en Buenos Aires — ZETA',
+  description: 'Damián Lezcano es el cocinero detrás de ZETA: producto, oficio y hospitalidad en cenas privadas, eventos y colaboraciones en Buenos Aires.',
+  path: '/sobre-mi',
+})
 
 export default function AboutPage() {
   return (

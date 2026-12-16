@@ -4,7 +4,7 @@ import {gsap} from 'gsap'
 import {Flip} from 'gsap/Flip'
 import Reveal from '@/components/ui/Reveal'
 import ExperienceVideo from '@/components/home/ExperienceVideo'
-import {experienceVideos} from '@/content/experience'
+import type {ExperienceVideo as Video} from '@/content/experience'
 import {scrollToSection} from '@/lib/scrollToTop'
 
 gsap.registerPlugin(Flip)
@@ -21,7 +21,7 @@ const RESIZE_EASE = 'power3.inOut'
  * al pausar vuelve al tamaño chico. Se reproduce uno a la vez.
  * El cambio de tamaño/posición se anima (Flip) para que no pegue saltos.
  */
-export default function Experience() {
+export default function Experience({videos}: {videos: Video[]}) {
   const [active, setActive] = useState<number | null>(null) // cuál tiene el <video> cargado
   const [expanded, setExpanded] = useState(false) // true mientras ese video está sonando
   const grid = useRef<HTMLDivElement>(null)
@@ -53,11 +53,13 @@ export default function Experience() {
     if (expanded) scrollToSection('experience', RESIZE_S * 1000)
   }, [expanded])
 
+  if (!videos.length) return null
+
   return (
     <section id="experience" className="px-5 md:px-10 py-10 md:py-16 border-t border-g2">
       <div className="meta flex justify-between mb-5 md:mb-8">
         <span>LA EXPERIENCIA</span>
-        <span>({experienceVideos.length})</span>
+        <span>({videos.length})</span>
       </div>
       <div
         ref={grid}
@@ -67,7 +69,7 @@ export default function Experience() {
             : 'grid grid-cols-2 gap-3 md:gap-10 md:grid-cols-[repeat(2,20rem)]'
         }
       >
-        {experienceVideos.map((video, index) => {
+        {videos.map((video, index) => {
           const isOpen = expanded && active === index
           const size = expanded ? (isOpen ? 'order-first w-full max-w-sm md:max-w-md' : 'w-[calc(50%-0.375rem)] md:w-80') : ''
           return (

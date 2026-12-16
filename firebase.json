@@ -7,6 +7,8 @@
       ".git",
       ".next",
       ".claude",
+      ".dev-data", ".env.local",
+      ".next-dev",
       "assets-src",
       "public/especias/*.jpg",
       "*.tsbuildinfo",

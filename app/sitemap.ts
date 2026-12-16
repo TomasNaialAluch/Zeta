@@ -1,7 +1,18 @@
-import {projects} from '@/content/projects'
+import {getProjects} from '@/lib/projects-store'
 import {site} from '@/content/site'
+import {servicePages} from '@/content/service-pages'
 
-export default function sitemap() {
-  const paths = ['', '/work', '/about', '/contact', ...projects.map((p) => `/work/${p.slug}`)]
+export const dynamic = 'force-dynamic'
+
+export default async function sitemap() {
+  const projects = await getProjects()
+  const paths = [
+    '',
+    '/trabajos',
+    '/sobre-mi',
+    '/contacto',
+    ...servicePages.map((s) => `/servicios/${s.slug}`),
+    ...projects.map((p) => `/trabajos/${p.slug}`),
+  ]
   return paths.map((path) => ({url: site.url + path}))
 }

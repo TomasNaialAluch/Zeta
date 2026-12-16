@@ -25,6 +25,10 @@ Thumbs.db
 # material de trabajo pesado (fotos originales/procesadas)
 assets-src/especias/
 
+# base de prueba local de /admin
+.dev-data/
+.next-dev/
+
 # Claude Code
 .claude/
 

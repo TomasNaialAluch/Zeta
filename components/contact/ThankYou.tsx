@@ -2,6 +2,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {gsap} from 'gsap'
+import {site} from '@/content/site'
 
 /** Mismas tiras de especias del Hero, en orden de arcoíris. */
 const SPICES = [
@@ -60,7 +61,21 @@ const RESET = {
  * giro, cartas, protagonista, clics), sin repetir hasta haber pasado por todas. Con tocar la pantalla
  * (o Esc) se vuelve al inicio. Encima, siempre, "Gracias." y el aviso del envío a ZETA.
  */
-export default function ThankYou({name}: {name: string}) {
+/** Link para anotar la fecha pedida (día completo) en el Google Calendar de quien consulta. */
+function calendarUrl(iso: string, type: string) {
+  const end = new Date(`${iso}T00:00:00Z`)
+  end.setUTCDate(end.getUTCDate() + 1)
+  const day = (s: string) => s.replace(/-/g, '')
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${type || 'Evento'} con ZETA (a confirmar)`,
+    dates: `${day(iso)}/${day(end.toISOString().slice(0, 10))}`,
+    details: `Fecha pedida a ZETA, pendiente de confirmación. ${site.url}`,
+  })
+  return `https://calendar.google.com/calendar/render?${params}`
+}
+
+export default function ThankYou({name, date, type}: {name: string; date?: string; type?: string}) {
   const root = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(0)
   const router = useRouter()
@@ -481,6 +496,22 @@ export default function ThankYou({name}: {name: string}) {
         <p data-text className="meta mt-5" style={{textShadow: '0 2px 16px rgba(0,0,0,.9)'}}>
           Te escribimos pronto.
         </p>
+        {date && (
+          <a
+            data-text
+            href={calendarUrl(date, type ?? '')}
+            target="_blank"
+            rel="noopener noreferrer"
+            onPointerDown={(e) => e.nativeEvent.stopPropagation()}
+            ref={(el) => {
+              // El contenedor vuelve al inicio con cualquier toque: este botón queda afuera.
+              if (el) el.onpointerdown = (e) => e.stopPropagation()
+            }}
+            className="meta pointer-events-auto mt-8 px-6 py-3 border border-paper rounded-full bg-ink/60 hover:bg-paper hover:text-ink transition-colors"
+          >
+            AGREGAR A MI GOOGLE CALENDAR
+          </a>
+        )}
       </div>
 
       <p

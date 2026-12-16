@@ -59,6 +59,17 @@ export default function ContactWizard() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   const restored = useRef(false)
+  const typeGroup = useRef<HTMLDivElement>(null)
+
+  // Las flechas recorren las opciones; Enter elige la que está marcada.
+  const onTypeKeys = (e: React.KeyboardEvent) => {
+    const delta = ({ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1} as Record<string, number>)[e.key]
+    if (!delta) return
+    e.preventDefault()
+    const options = Array.from(typeGroup.current!.querySelectorAll('button'))
+    const i = options.indexOf(document.activeElement as HTMLButtonElement)
+    options[(i + delta + options.length) % options.length].focus()
+  }
 
   const current = STEPS[step]
   const set = <K extends keyof Answers>(key: K, value: Answers[K]) => {
@@ -83,7 +94,10 @@ export default function ContactWizard() {
 
   // Cada paso nuevo lleva el foco a su campo.
   useEffect(() => {
-    const t = setTimeout(() => inputRef.current?.focus({preventScroll: true}), 80)
+    const t = setTimeout(() => {
+      const option = typeGroup.current?.querySelector<HTMLElement>('[aria-checked=true]') ?? typeGroup.current?.querySelector('button')
+      ;(option ?? inputRef.current)?.focus({preventScroll: true})
+    }, 80)
     return () => clearTimeout(t)
   }, [step])
 
@@ -115,7 +129,7 @@ export default function ContactWizard() {
         contacto: a.contacto.trim(),
         tipo: a.tipo,
         fecha: a.fecha ? formatLongDate(a.fecha) : 'Sin definir',
-        personas: a.personas ? String(a.personas) : 'Sin definir',
+        fechaISO: a.fecha, personas: a.personas ? String(a.personas) : 'Sin definir',
         mensaje: a.mensaje.trim(),
         restricciones: restrictionsText(a) || 'Ninguna',
       }
@@ -137,7 +151,7 @@ export default function ContactWizard() {
     else next()
   }
 
-  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} />
+  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={a.tipo} />
 
   const progress = (step / LAST) * 100
 
@@ -217,7 +231,7 @@ export default function ContactWizard() {
         )}
 
         {current.id === 'tipo' && (
-          <div className="flex flex-wrap gap-3 max-w-3xl" role="radiogroup" aria-label="Tipo de evento">
+          <div className="flex flex-wrap gap-3 max-w-3xl" role="radiogroup" aria-label="Tipo de evento" ref={typeGroup} onKeyDown={onTypeKeys}>
             {EVENT_TYPES.map((t) => (
               <button
                 key={t}
@@ -228,7 +242,7 @@ export default function ContactWizard() {
                   set('tipo', t)
                   setTimeout(() => go(step + 1), 350)
                 }}
-                className={`font-serif text-2xl md:text-4xl px-6 py-3 border border-ink rounded-full transition-colors duration-200 ${
+                className={`font-serif text-2xl md:text-4xl px-6 py-3 border border-ink rounded-full transition-colors duration-200 outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2 focus:ring-offset-paper ${
                   a.tipo === t ? 'bg-ink text-paper' : 'hover:bg-g2/70'
                 }`}
               >

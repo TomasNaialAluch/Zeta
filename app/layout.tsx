@@ -5,6 +5,7 @@ import Footer from '@/components/layout/Footer'
 import SmoothScroll from '@/components/layout/SmoothScroll'
 import PageTransition from '@/components/layout/PageTransition'
 import {site} from '@/content/site'
+import {jsonLd} from '@/lib/seo'
 import './globals.css'
 
 const serif = Instrument_Serif({
@@ -34,6 +35,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="es" className={`${serif.variable} ${sans.variable}`}>
       <body className="font-sans">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}} />
         <SmoothScroll />
         <PageTransition>
           <Header />

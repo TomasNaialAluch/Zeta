@@ -15,7 +15,7 @@ export default function ProjectEntry({p, i}: {p: Project; i: number}) {
 
   return (
     <Reveal id={`work-${p.slug}`} className="px-5 md:px-10 py-14 md:py-24">
-      <Link href={`/work/${p.slug}`} className="group block">
+      <Link href={`/trabajos/${p.slug}`} className="group block">
         <div className="flex justify-between items-start mb-4">
           <ProjectMeta p={p} />
           <span className="meta hidden md:block opacity-0 group-hover:opacity-100 transition-opacity">

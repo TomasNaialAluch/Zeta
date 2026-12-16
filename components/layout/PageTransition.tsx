@@ -80,6 +80,9 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
     spinnerIdx.current = next
     const load = () => {
       el.src = SPINNERS[next]
+      // En celular o con ahorro de datos no se baja por adelantado (preload="none"): recién al navegar.
+      const saveData = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData
+      if (saveData || window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) return
       el.load()
     }
     // Safari no tiene requestIdleCallback: ahí se usa un timeout.

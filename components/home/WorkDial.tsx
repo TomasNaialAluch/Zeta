@@ -1,6 +1,6 @@
 'use client'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {projects} from '@/content/projects'
+import type {Project} from '@/content/projects'
 import {jumpTo} from '@/lib/smoothScroll'
 
 /**
@@ -14,8 +14,6 @@ import {jumpTo} from '@/lib/smoothScroll'
 const ROW = 56 // alto de cada fila (px)
 const RADIUS = 440 // radio de la rueda (px)
 const PAD = 24
-const HEIGHT = PAD * 2 + ROW * projects.length
-const CENTER_Y = HEIGHT / 2
 const MIN_SCALE = 0.4
 
 const targetId = (slug: string) => `work-${slug}`
@@ -24,7 +22,9 @@ function easeInOut(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
-export default function WorkDial() {
+export default function WorkDial({projects}: {projects: Project[]}) {
+  const HEIGHT = PAD * 2 + ROW * projects.length
+  const CENTER_Y = HEIGHT / 2
   const [visible, setVisible] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0) // trabajo visible en pantalla
@@ -113,7 +113,7 @@ export default function WorkDial() {
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [projects])
 
   /* ---------- render de la rueda (fisheye + arco), suavizado con rAF ---------- */
   const paint = useCallback(() => {
@@ -139,7 +139,7 @@ export default function WorkDial() {
 
     if (isOpen || Math.abs(goal - y) > 0.3) raf.current = requestAnimationFrame(paint)
     else raf.current = 0
-  }, [])
+  }, [projects, CENTER_Y])
 
   const startPaint = useCallback(() => {
     if (!raf.current) raf.current = requestAnimationFrame(paint)
