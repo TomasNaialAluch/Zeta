@@ -5,6 +5,7 @@ export default function Hero() {
     <section className="relative h-[100svh] bg-ink text-paper flex flex-col justify-end px-5 md:px-10 pb-8">
       <SpiceCollage />
       <h1 className="relative">
+        <span className="sr-only">Chef privado en Buenos Aires: cocina para cenas privadas y eventos. </span>
         <span data-hero-line="0" className="h-xl block">ZETA</span>
         <span className="relative font-serif text-[clamp(2.2rem,8vw,6rem)] leading-[.95] block mt-4">
           <span data-hero-line="1" className="block">PRODUCTO.</span>

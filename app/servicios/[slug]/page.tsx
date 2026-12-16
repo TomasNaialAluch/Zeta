@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import Photo from '@/components/ui/Photo'
-import {servicePages} from '@/content/service-pages'
+import {faq, servicePages} from '@/content/service-pages'
 import {pageMeta} from '@/lib/seo'
 
 type Params = {params: {slug: string}}
@@ -31,6 +31,15 @@ export default function ServicePage({params}: Params) {
               <p className="mt-3">{text}</p>
             </section>
           ))}
+          <section className="mt-16">
+            <h2 className="meta">PREGUNTAS FRECUENTES</h2>
+            {faq.map(([question, answer]) => (
+              <details key={question} className="border-t border-g2 py-4 first-of-type:mt-3">
+                <summary className="cursor-pointer font-serif text-xl">{question}</summary>
+                <p className="mt-3">{answer}</p>
+              </details>
+            ))}
+          </section>
           <Link href="/contacto" className="meta underline underline-offset-4 inline-block mt-12">
             ENVIAR CONSULTA →
           </Link>

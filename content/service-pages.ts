@@ -9,6 +9,14 @@ export type ServicePage = {
   photos: {src: string; alt: string}[]
 }
 
+export const faq: [question: string, answer: string][] = [
+  ['¿Cuánto sale?', 'Se cotiza según la cantidad de personas, el menú, el lugar y lo que haga falta de servicio. Escribinos con esos datos y te pasamos una propuesta.'],
+  ['¿Con cuánta anticipación hay que reservar?', 'Cuanto antes, mejor, sobre todo para fines de semana y diciembre. Si la fecha está cerca, consultanos igual.'],
+  ['¿Hay un mínimo de personas?', 'Hicimos desde una cena para 5 hasta un evento para 150. Contanos cuántos son y vemos cómo encararlo.'],
+  ['¿Se puede adaptar el menú?', 'El menú se conversa antes. Avisanos si hay alergias, restricciones o gente que no come algo, así te decimos qué se puede hacer.'],
+  ['¿Qué hace falta tener en el lugar?', 'Depende del formato. Antes de confirmar vemos juntos la cocina o la parrilla, la vajilla, el espacio y qué habría que llevar.'],
+]
+
 export const servicePages: ServicePage[] = [
   {
     slug: 'cenas-privadas',
@@ -37,6 +45,20 @@ export const servicePages: ServicePage[] = [
       ['Para qué ocasiones', 'Cumpleaños, fiestas, encuentros de amigos o familia, eventos de marca y de empresa.'],
     ],
     photos: [{src: '/projects/rock-n-roll/zeta-19.jpg', alt: 'Chorizos y achuras sobre las brasas'}],
+  },
+  {
+    slug: 'chef-para-cumpleanos',
+    nav: 'CUMPLEAÑOS',
+    title: 'CHEF PARA CUMPLEAÑOS',
+    seoTitle: 'Chef para cumpleaños a domicilio en Buenos Aires — ZETA',
+    description: 'Chef a domicilio para cumpleaños en Buenos Aires: cena sentada, asado o pizza omakase. Vos festejás, ZETA cocina.',
+    intro: 'Vos te ocupás de cumplir años. De la comida nos ocupamos nosotros.',
+    sections: [
+      ['Si son pocos', 'Una cena sentada con un menú de varios pasos, pensado alrededor de quien cumple: lo que le gusta comer, un viaje, un plato de la infancia.'],
+      ['Si son muchos', 'Un asado con la parrilla a la vista, hamburguesas o una pizza omakase, con la comida saliendo de a poco mientras la gente charla.'],
+      ['Cómo lo armamos', 'Nos contás la fecha, el lugar, cuántos van a ser y qué clase de festejo te imaginás. Te devolvemos una propuesta y la ajustamos hasta que sea la tuya.'],
+    ],
+    photos: [{src: '/projects/pizza-omakase/zeta-2-3.jpg', alt: 'Sirviendo pizza a la mesa'}],
   },
   {
     slug: 'eventos-de-empresa',

@@ -50,10 +50,23 @@ Las carpetas dentro de `app/` siguen en inglés. Los links nuevos tienen que usa
 - **Texto de un proyecto:** `content/project-texts.ts`. Si el evento tiene "contexto" cargado desde el admin, se muestra ese.
 - **Página de servicio:** `content/service-pages.ts`. Agregar un objeto nuevo crea la página, el link en el footer y la entrada en el sitemap.
 
+## Tercera tanda
+
+| Cambio | Dónde |
+|---|---|
+| Textos de proyectos llevados a ~250 palabras (la segunda parte va debajo de las fotos) | `content/project-texts.ts` (`projectMore`) |
+| Página "Chef para cumpleaños" | `content/service-pages.ts` |
+| Preguntas frecuentes en todas las páginas de servicio | `faq` en `content/service-pages.ts` |
+| "Chef privado en Buenos Aires" en el H1 de la home, oculto a la vista | `components/home/Hero.tsx` |
+| La intro en video no se muestra con ahorro de datos o conexión 2G/3G (en navegadores que lo informan) | `components/home/IntroVideo.tsx` |
+
+### Sobre los textos
+
+La segunda parte de cada proyecto habla del plato o del formato en general: no agrega datos del evento, porque no los tenemos. Las preguntas frecuentes no dan precios ni prometen nada. **Conviene que el cliente los lea antes de publicar.** Si un evento tiene "contexto" cargado desde el admin, se muestra ese y se oculta todo este texto.
+
 ## Pendiente
 
-- Revisar los textos de proyectos y servicios: son un borrador armado con los datos que ya estaban en el sitio.
+- Aprobación de los textos por parte del cliente.
 - Fotos de Burga, Perú, Mar, Pulpo y Referencias, y foto en Sobre mí.
-- Preguntas frecuentes (faltan precios, mínimo de personas, zonas, vajilla).
 - Testimonios, cuando haya reseñas reales de clientes.
 - Google Business Profile, Search Console e Instagram.

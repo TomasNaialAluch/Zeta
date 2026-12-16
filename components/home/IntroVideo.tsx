@@ -33,7 +33,10 @@ export default function IntroVideo() {
       seen = sessionStorage.getItem(SESSION_KEY) === '1'
     } catch {}
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (seen || reduce) {
+    // Con ahorro de datos o conexión lenta tampoco se muestra: son varios MB.
+    const conn = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection
+    const slow = conn?.saveData || ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '')
+    if (seen || reduce || slow) {
       setStage('done')
       return
     }
