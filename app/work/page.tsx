@@ -5,7 +5,7 @@ import {pageMeta} from '@/lib/seo'
 export const metadata = pageMeta({
   title: 'Cenas privadas y eventos gastronómicos — ZETA',
   description: 'Cenas privadas, asados, pizza omakase y eventos gastronómicos que cocinó ZETA en Buenos Aires. Mirá los trabajos de Damián Lezcano.',
-  path: '/work',
+  path: '/trabajos',
 })
 
 export default function WorkPage() {
@@ -15,7 +15,7 @@ export default function WorkPage() {
       {projects.map((p) => (
         <Link
           key={p.slug}
-          href={`/work/${p.slug}`}
+          href={`/trabajos/${p.slug}`}
           className="group flex justify-between items-baseline gap-4 py-5 border-t border-g2 hover:pl-2 transition-all"
         >
           <span className="meta text-g1">{p.n}</span>

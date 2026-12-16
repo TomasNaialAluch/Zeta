@@ -1,6 +1,6 @@
 export const navLinks = [
-  {label: 'TRABAJOS', href: '/work'},
+  {label: 'TRABAJOS', href: '/trabajos'},
   {label: 'EXPERIENCIA', href: '/#experience'},
-  {label: 'SOBRE MÍ', href: '/about'},
-  {label: 'CONTACTO', href: '/contact'},
+  {label: 'SOBRE MÍ', href: '/sobre-mi'},
+  {label: 'CONTACTO', href: '/contacto'},
 ]

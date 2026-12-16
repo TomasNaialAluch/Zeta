@@ -50,7 +50,7 @@ export function projectMeta(p: Project): Metadata {
   return pageMeta({
     title: custom?.[0] ?? `${p.title} — ${p.type} — ZETA`,
     description,
-    path: `/work/${p.slug}`,
+    path: `/trabajos/${p.slug}`,
     image: p.images?.find((i) => i.src)?.src,
   })
 }
@@ -64,7 +64,7 @@ export const jsonLd = {
   url: site.url,
   image: `${site.url}/og.jpg`,
   areaServed: {'@type': 'City', name: 'Buenos Aires'},
-  provider: {'@type': 'Person', name: 'Damián Lezcano', jobTitle: 'Chef', url: `${site.url}/about`},
+  provider: {'@type': 'Person', name: 'Damián Lezcano', jobTitle: 'Chef', url: `${site.url}/sobre-mi`},
   sameAs: [`https://instagram.com/${site.ig}`],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',

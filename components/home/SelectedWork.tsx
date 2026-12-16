@@ -15,7 +15,7 @@ export default function SelectedWork() {
         <ProjectEntry key={project.slug} p={project} i={index} />
       ))}
       <div className="px-5 md:px-10 pb-16">
-        <Link href="/work" className="meta underline underline-offset-4">
+        <Link href="/trabajos" className="meta underline underline-offset-4">
           VER TODOS LOS TRABAJOS →
         </Link>
       </div>

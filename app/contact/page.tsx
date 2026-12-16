@@ -5,7 +5,7 @@ import {pageMeta} from '@/lib/seo'
 export const metadata = pageMeta({
   title: 'Contratar chef para cena o evento — ZETA',
   description: 'Contanos la fecha, el lugar y cuántos son. Armamos tu cena privada, asado o evento en Buenos Aires con el chef Damián Lezcano.',
-  path: '/contact',
+  path: '/contacto',
 })
 
 export default function ContactPage() {

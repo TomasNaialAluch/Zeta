@@ -4,6 +4,7 @@ import ProjectMeta from '@/components/projects/ProjectMeta'
 import ProjectGallery from '@/components/projects/ProjectGallery'
 import {projects, gallery} from '@/content/projects'
 import {projectMeta} from '@/lib/seo'
+import {projectTexts} from '@/content/project-texts'
 
 type Params = {params: {slug: string}}
 
@@ -21,6 +22,7 @@ export default function ProjectPage({params}: Params) {
   const project = projects[index]
   const next = projects[(index + 1) % projects.length]
   const images = project.images ?? gallery
+  const text = project.context || projectTexts[project.slug]
 
   return (
     <main className="pt-28">
@@ -33,12 +35,18 @@ export default function ProjectPage({params}: Params) {
             <p key={line}>{line}</p>
           ))}
         </div>
-        {project.context && <p className="mt-8 max-w-md">{project.context}</p>}
+        {text && (
+          <div className="mt-8 max-w-md space-y-4">
+            {text.split(/\n\s*\n/).map((parrafo, i) => (
+              <p key={i}>{parrafo}</p>
+            ))}
+          </div>
+        )}
       </section>
 
       <ProjectGallery images={images} />
 
-      <Link href={`/work/${next.slug}`} className="block px-5 md:px-10 py-24">
+      <Link href={`/trabajos/${next.slug}`} className="block px-5 md:px-10 py-24">
         <span className="meta">PRÓXIMO PROYECTO →</span>
         <span className="h-xl block mt-2">{next.title}</span>
       </Link>

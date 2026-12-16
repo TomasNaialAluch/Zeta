@@ -24,11 +24,36 @@
 3. Probar los datos estructurados: https://validator.schema.org/
 4. Dar de alta el dominio en Search Console y enviar `/sitemap.xml`.
 
+## Segunda tanda: contenido y URLs
+
+| Cambio | Dónde |
+|---|---|
+| Texto descriptivo en los 8 proyectos | `content/project-texts.ts` |
+| Páginas de servicio: cenas privadas, asados para eventos, eventos de empresa | `content/service-pages.ts`, `app/servicios/[slug]/` |
+| Links a los servicios en el footer | `components/layout/Footer.tsx` |
+| URLs en español con redirección 308 desde las viejas | `next.config.js` |
+| Sitemap con las URLs nuevas | `app/sitemap.ts` |
+
+### URLs
+
+| Antes | Ahora |
+|---|---|
+| `/work` | `/trabajos` |
+| `/work/:slug` | `/trabajos/:slug` |
+| `/about` | `/sobre-mi` |
+| `/contact` | `/contacto` |
+
+Las carpetas dentro de `app/` siguen en inglés. Los links nuevos tienen que usar la URL en español.
+
+### Editar contenido
+
+- **Texto de un proyecto:** `content/project-texts.ts`. Si el evento tiene "contexto" cargado desde el admin, se muestra ese.
+- **Página de servicio:** `content/service-pages.ts`. Agregar un objeto nuevo crea la página, el link en el footer y la entrada en el sitemap.
+
 ## Pendiente
 
-- Texto descriptivo en cada proyecto (hoy tienen 14 a 30 palabras).
-- Fotos de Burga, Perú, Mar, Pulpo y Referencias.
-- Páginas de servicio: cenas privadas, asados, eventos de empresa.
-- Preguntas frecuentes: precios, mínimo de personas, zonas.
-- URLs en español (con redirecciones 301).
-- Google Business Profile e Instagram.
+- Revisar los textos de proyectos y servicios: son un borrador armado con los datos que ya estaban en el sitio.
+- Fotos de Burga, Perú, Mar, Pulpo y Referencias, y foto en Sobre mí.
+- Preguntas frecuentes (faltan precios, mínimo de personas, zonas, vajilla).
+- Testimonios, cuando haya reseñas reales de clientes.
+- Google Business Profile, Search Console e Instagram.
