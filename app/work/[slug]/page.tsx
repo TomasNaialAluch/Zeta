@@ -3,6 +3,7 @@ import {notFound} from 'next/navigation'
 import ProjectMeta from '@/components/projects/ProjectMeta'
 import ProjectGallery from '@/components/projects/ProjectGallery'
 import {projects, gallery} from '@/content/projects'
+import {projectMeta} from '@/lib/seo'
 
 type Params = {params: {slug: string}}
 
@@ -10,9 +11,7 @@ export const generateStaticParams = () => projects.map((p) => ({slug: p.slug}))
 
 export const generateMetadata = ({params}: Params) => {
   const project = projects.find((p) => p.slug === params.slug)
-  return project
-    ? {title: project.title, description: `${project.type} — ${project.place}, ${project.date}`}
-    : {}
+  return project ? projectMeta(project) : {}
 }
 
 export default function ProjectPage({params}: Params) {

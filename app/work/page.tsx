@@ -1,7 +1,12 @@
 import Link from 'next/link'
 import {projects} from '@/content/projects'
+import {pageMeta} from '@/lib/seo'
 
-export const metadata = {title: 'Trabajos'}
+export const metadata = pageMeta({
+  title: 'Cenas privadas y eventos gastronómicos — ZETA',
+  description: 'Cenas privadas, asados, pizza omakase y eventos gastronómicos que cocinó ZETA en Buenos Aires. Mirá los trabajos de Damián Lezcano.',
+  path: '/work',
+})
 
 export default function WorkPage() {
   return (
