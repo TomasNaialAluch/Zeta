@@ -7,7 +7,8 @@
       ".git",
       ".next",
       ".claude",
-      ".dev-data", ".env.local",
+      ".dev-data",
+      ".env.local",
       ".next-dev",
       "assets-src",
       "public/especias/*.jpg",
@@ -16,5 +17,8 @@
       "firebase-debug.*.log",
       "functions"
     ]
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }
