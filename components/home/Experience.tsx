@@ -65,8 +65,8 @@ export default function Experience({videos}: {videos: Video[]}) {
         ref={grid}
         className={
           expanded
-            ? 'grid grid-cols-1 gap-6 md:gap-10'
-            : 'grid grid-cols-2 gap-3 md:gap-10 md:grid-cols-[repeat(2,20rem)]'
+            ? 'grid grid-cols-1 gap-6 md:gap-10 md:justify-items-center'
+            : 'grid grid-cols-2 gap-3 md:gap-10 md:grid-cols-[repeat(2,20rem)] md:justify-center'
         }
       >
         {videos.map((video, index) => {
