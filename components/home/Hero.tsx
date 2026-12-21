@@ -1,4 +1,5 @@
 import NavLink from '@/components/layout/NavLink'
+import IntroVideo from '@/components/home/IntroVideo'
 import SpiceCollage from '@/components/home/SpiceCollage'
 
 export default function Hero() {
@@ -22,6 +23,7 @@ export default function Hero() {
         <NavLink href="/#servicios" className="meta inline-flex h-12 items-center px-6 border border-paper hover:bg-paper hover:text-ink transition-colors">
           VER SERVICIOS
         </NavLink>
+        <IntroVideo />
       </div>
       <div className="relative meta mt-6 flex flex-col md:flex-row md:justify-between gap-1">
         <span>Buenos Aires — Argentina</span>

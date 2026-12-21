@@ -122,7 +122,7 @@ Las carpetas dentro de `app/` siguen en inglés. Los links nuevos tienen que usa
 | Página "Chef para cumpleaños" | `content/service-pages.ts` |
 | Preguntas frecuentes en todas las páginas de servicio | `faq` en `content/service-pages.ts` |
 | "Chef privado en Buenos Aires" en el H1 de la home, oculto a la vista | `components/home/Hero.tsx` |
-| La intro en video no se muestra con ahorro de datos o conexión 2G/3G (en navegadores que lo informan) | `components/home/IntroVideo.tsx` |
+| El video de presentación se baja solo si alguien toca "Ver video" | `components/home/IntroVideo.tsx` |
 
 ### Sobre los textos
 

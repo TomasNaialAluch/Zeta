@@ -1,4 +1,3 @@
-import IntroVideo from '@/components/home/IntroVideo'
 import Hero from '@/components/home/Hero'
 import SelectedWork from '@/components/home/SelectedWork'
 import Experience from '@/components/home/Experience'
@@ -20,7 +19,6 @@ export default async function HomePage() {
   const [projects, videos] = await Promise.all([getProjects(), getVideos()])
   return (
     <main>
-      <IntroVideo />
       <Hero />
       <Services />
       <Experience videos={videos} />
