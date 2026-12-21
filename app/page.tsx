@@ -22,9 +22,9 @@ export default async function HomePage() {
     <main>
       <IntroVideo />
       <Hero />
+      <Services />
       <Experience videos={videos} />
       <SelectedWork projects={projects} />
-      <Services />
       <ContactCta />
     </main>
   )

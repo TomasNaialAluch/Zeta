@@ -124,7 +124,7 @@ git push
 
 | URL | Carpeta | Contenido |
 | --- | --- | --- |
-| `/` | `app/page.tsx` | Intro en video, hero, "La experiencia" (videos), trabajos, servicios |
+| `/` | `app/page.tsx` | Intro en video, hero, servicios y cómo contratar, "La experiencia" (videos), trabajos realizados |
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
 | `/contacto` | `app/contact/` | Formulario en una sola pantalla. Obligatorios: nombre, contacto y tipo de evento |
@@ -176,7 +176,7 @@ assets-src/     Material de trabajo (no se publica)
 | --- | --- |
 | Dominio, Instagram, título | `content/site.ts` |
 | Menú | `content/navigation.ts` |
-| Servicios del inicio | `content/services.ts` |
+| Servicios del inicio y pasos para contratar | `content/services.ts` |
 | Páginas de servicio y preguntas frecuentes | `content/service-pages.ts` |
 | Textos largos de cada trabajo | `content/project-texts.ts` |
 | SEO (títulos, descripciones, datos estructurados) | `lib/seo.ts` y `metadata` de cada página |

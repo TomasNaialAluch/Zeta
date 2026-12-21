@@ -1,3 +1,4 @@
+import NavLink from '@/components/layout/NavLink'
 import SpiceCollage from '@/components/home/SpiceCollage'
 
 export default function Hero() {
@@ -14,7 +15,15 @@ export default function Hero() {
         </span>
       </h1>
       <p className="relative font-serif italic text-2xl mt-6">Cocinamos para que algo suceda.</p>
-      <div className="relative meta mt-4 flex flex-col md:flex-row md:justify-between gap-1">
+      <div className="relative flex flex-wrap gap-3 mt-6">
+        <NavLink href="/contacto" className="meta inline-flex h-12 items-center px-6 bg-paper text-ink hover:opacity-80 transition-opacity">
+          ENVIAR CONSULTA
+        </NavLink>
+        <NavLink href="/#servicios" className="meta inline-flex h-12 items-center px-6 border border-paper hover:bg-paper hover:text-ink transition-colors">
+          VER SERVICIOS
+        </NavLink>
+      </div>
+      <div className="relative meta mt-6 flex flex-col md:flex-row md:justify-between gap-1">
         <span>Buenos Aires — Argentina</span>
         <span>CENAS PRIVADAS / EVENTOS / POP UPS / COLABORACIONES</span>
       </div>
