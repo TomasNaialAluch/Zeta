@@ -322,7 +322,7 @@ export default function WorkDial({projects}: {projects: Project[]}) {
       <div
         aria-hidden
         className={`absolute -inset-y-10 inset-x-0 -z-10 pointer-events-none transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
-        style={{background: 'linear-gradient(to right, rgba(244,241,235,.97) 0%, rgba(244,241,235,.95) 82%, rgba(244,241,235,0) 100%)'}}
+        style={{background: 'linear-gradient(to right, rgb(244,241,235) 82%, rgba(244,241,235,0) 100%)'}}
       />
       <nav
         className={`absolute inset-0 overflow-hidden transition-[opacity,transform] duration-300 ease-out ${
