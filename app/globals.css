@@ -30,9 +30,7 @@ input,select,textarea{background:transparent;border-bottom:1px solid #0E0E0E;pad
 
 /* ── Formulario de contacto por pasos ── */
 @keyframes wiz-fwd{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes wiz-back{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
 .wiz-in-fwd{animation:wiz-fwd .7s cubic-bezier(.2,.8,.2,1) both}
-.wiz-in-back{animation:wiz-back .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes diner-pop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
 .diner-pop{animation:diner-pop .45s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}
 .wiz-input{font-family:var(--serif);font-size:clamp(1.75rem,5vw,3.5rem);line-height:1.1;padding:12px 0;border-bottom-width:2px}
@@ -43,7 +41,7 @@ input,select,textarea{background:transparent;border-bottom:1px solid #0E0E0E;pad
 @keyframes diner-sit{0%{transform:scale(1)}40%{transform:scale(1.2,.85)}100%{transform:scale(1)}}
 .diner-walk{animation:diner-walk 1s cubic-bezier(.35,.6,.4,1) both}
 .diner-body{transform-box:fill-box;transform-origin:center;animation:diner-waddle .24s ease-in-out 3,diner-sit .4s ease-out .86s}
-@media (prefers-reduced-motion:reduce){.wiz-in-fwd,.wiz-in-back{animation:none}}
+@media (prefers-reduced-motion:reduce){.wiz-in-fwd{animation:none}}
 
 /* ── Pantalla de gracias: rectángulos de especias ── */
 .ty-tile{position:relative;overflow:hidden;background:#111;will-change:transform,filter}

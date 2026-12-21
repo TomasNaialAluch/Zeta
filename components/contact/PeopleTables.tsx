@@ -131,12 +131,6 @@ export default function PeopleTables({value, onChange}: {value: number; onChange
     clearInterval(timers.current.i)
   }
   useEffect(() => stop, [])
-  // Al llegar a este paso el número queda enfocado: flechas para sumar o restar, Enter para seguir.
-  const input = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const t = setTimeout(() => input.current?.focus({preventScroll: true}), 120)
-    return () => clearTimeout(t)
-  }, [])
   const apply = (delta: number) => {
     const next = Math.min(9999, Math.max(0, latest.current + delta))
     latest.current = next
@@ -217,7 +211,6 @@ export default function PeopleTables({value, onChange}: {value: number; onChange
           −
         </button>
         <input
-          ref={input}
           type="number"
           onKeyDown={(e) => {
             const delta = ({ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1} as Record<string, number>)[e.key]

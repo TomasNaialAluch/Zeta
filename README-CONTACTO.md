@@ -2,6 +2,8 @@
 
 Hoy el contacto es un formulario clásico con todos los campos juntos ([ContactForm.tsx](components/contact/ContactForm.tsx)). La idea es reemplazarlo por una **experiencia paso a paso**: una pregunta por pantalla, con un input grande, una barra de progreso y recorrido tipo breadcrumb. Que completarlo dé gusto y la persona se explaye.
 
+> **Actualización 21/12/2026:** el paso a paso se reemplazó por un formulario en una sola pantalla (`components/contact/ContactForm.tsx`), con el lugar del evento como dato nuevo. Se mantienen el calendario y las mesas interactivas. Las secciones 2 y 3 quedan como referencia histórica.
+
 > Estado: **implementado con placeholders**. El formulario por pasos funciona completo (`components/contact/ContactWizard.tsx`, `DatePicker.tsx`, `PeopleTables.tsx`). Comensales y mesas son formas simples en código; los comensales usan el **ícono "person" de Google (Material Icons, licencia Apache 2.0)** en una sola tinta, y llegan caminando a su silla (ver 5.2). El arte de Illustrator quedó como opción futura (sección 5.1). Pendiente además: animación al *sacar* comensales (hoy desaparecen de golpe) y pruebas en celular.
 
 ---

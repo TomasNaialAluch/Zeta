@@ -1,4 +1,4 @@
-import ContactWizard from '@/components/contact/ContactWizard'
+import ContactForm from '@/components/contact/ContactForm'
 import {site} from '@/content/site'
 import {pageMeta} from '@/lib/seo'
 
@@ -18,7 +18,7 @@ export default function ContactPage() {
           @{site.ig}
         </a>
       </p>
-      <ContactWizard />
+      <ContactForm />
     </main>
   )
 }
