@@ -4,6 +4,7 @@ import {GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type U
 import {auth} from '@/lib/firebase-client'
 import EventosAdmin from '@/components/admin/EventosAdmin'
 import VideosAdmin from '@/components/admin/VideosAdmin'
+import SobreMiAdmin from '@/components/admin/SobreMiAdmin'
 import CalendarioAdmin from '@/components/admin/CalendarioAdmin'
 
 type Estado = 'nuevo' | 'aceptado' | 'rechazado'
@@ -61,7 +62,7 @@ export default function AdminPanel() {
   const [busy, setBusy] = useState(false)
   const [calToken, setCalToken] = useState('')
   const loading = useRef(false)
-  const [section, setSection] = useState<'pedidos' | 'calendario' | 'eventos' | 'videos'>('pedidos')
+  const [section, setSection] = useState<'pedidos' | 'calendario' | 'eventos' | 'videos' | 'sobre mí'>('pedidos')
 
   useEffect(() => onAuthStateChanged(auth(), setUser), [])
 
@@ -194,18 +195,18 @@ export default function AdminPanel() {
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
         <div className="flex flex-wrap gap-x-6 gap-y-3">
-          {(['pedidos', 'calendario', 'eventos', 'videos'] as const).map((s) => (
+          {(['pedidos', 'calendario', 'eventos', 'videos', 'sobre mí'] as const).map((s) => (
             <button
               key={s}
               onClick={() => setSection(s)}
-              className={`font-serif text-4xl md:text-6xl leading-none capitalize ${section === s ? '' : 'text-g2 hover:text-g1'}`}
+              className={`font-serif text-4xl md:text-6xl leading-none first-letter:uppercase ${section === s ? '' : 'text-g2 hover:text-g1'}`}
             >
               {s}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap gap-3">
-          {section === 'eventos' || section === 'videos' ? null : !calToken ? (
+          {section !== 'pedidos' && section !== 'calendario' ? null : !calToken ? (
             <button className={solid} onClick={connectCalendar}>CONECTAR MI CALENDARIO</button>
           ) : (
             <button className={solid} disabled={busy || !pending.length} onClick={syncAll}>
@@ -222,6 +223,9 @@ export default function AdminPanel() {
       </div>
       <div hidden={section !== 'videos'}>
         <VideosAdmin user={user!} />
+      </div>
+      <div hidden={section !== 'sobre mí'}>
+        <SobreMiAdmin user={user!} />
       </div>
       {section === 'calendario' && <CalendarioAdmin items={items ?? []} />}
       <div hidden={section !== 'pedidos'}>
