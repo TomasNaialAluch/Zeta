@@ -8,7 +8,8 @@ import {scrollToSection} from '@/lib/scrollToTop'
 
 type Answers = {
   nombre: string
-  contacto: string
+  email: string
+  telefono: string // arranca con PHONE_PREFIX, que solo no cuenta como número
   tipo: string
   lugar: string
   fecha: string // ISO yyyy-mm-dd o ''
@@ -32,24 +33,43 @@ const STEPS: {id: StepId; label: string; question: string; optional?: boolean}[]
 ]
 const LAST = STEPS.length - 1
 const RESTRICTIONS = ['Vegetariano', 'Vegano', 'Sin TACC', 'Sin lácteos', 'Frutos secos', 'Mariscos', 'Sin alcohol']
-const EVENT_TYPES = ['Cena privada', 'Evento', 'Pop Up', 'Colaboración', 'Otro']
-const EMPTY: Answers = {nombre: '', contacto: '', tipo: '', lugar: '', fecha: '', personas: 0, mensaje: '', restricciones: [], restrNota: ''}
+const EVENT_TYPES = ['Evento privado', 'Chef a domicilio', 'Empresa o marca', 'Otro']
+const PHONE_PREFIX = '+54 9 11 '
+const EMPTY: Answers = {nombre: '', email: '', telefono: PHONE_PREFIX, tipo: '', lugar: '', fecha: '', personas: 0, mensaje: '', restricciones: [], restrNota: ''}
 const DRAFT_KEY = 'zeta-contacto'
 const PICK_MS = 450 // pausa para ver lo elegido antes de avanzar solo
+const TYPED_MS = 1500 // sin escribir por este tiempo, con el dato completo, se avanza solo
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
-const isPhone = (v: string) => /^[+()\-\s\d]+$/.test(v) && v.replace(/\D/g, '').length >= 8
+const digits = (v: string) => v.replace(/\D/g, '')
+/** Un celular argentino (549…) tiene 13 dígitos; para el resto alcanza con un largo razonable. */
+const isPhone = (v: string) => {
+  const d = digits(v)
+  return /^[+()\-\s\d]+$/.test(v) && (d.startsWith('549') ? d.length === 13 : d.length >= 8 && d.length <= 15)
+}
+/** El teléfono escrito, o '' si quedó solo el prefijo (o parte de él). */
+const phoneOf = (a: Answers) => (digits(PHONE_PREFIX).startsWith(digits(a.telefono)) ? '' : a.telefono.trim())
+/** Lo que recibe ZETA: el email, el teléfono o los dos. */
+const contactText = (a: Answers) => [a.email.trim(), phoneOf(a)].filter(Boolean).join(' / ')
 
 /** Devuelve el mensaje de error del paso, o '' si está bien. */
 function validate(id: StepId, a: Answers): string {
   if (id === 'nombre' && !a.nombre.trim()) return 'Necesitamos tu nombre.'
   if (id === 'contacto') {
-    const v = a.contacto.trim()
-    if (!v) return 'Dejanos un email o un WhatsApp.'
-    if (!isEmail(v) && !isPhone(v)) return 'Revisá que sea un email o un número válido.'
+    const email = a.email.trim()
+    const phone = phoneOf(a)
+    if (!email && !phone) return 'Dejanos un email o un teléfono.'
+    if (email && !isEmail(email)) return 'Revisá el email.'
+    if (phone && !isPhone(phone)) return 'Revisá el teléfono: parece que faltan o sobran números.'
   }
   if (id === 'tipo' && !a.tipo) return 'Elegí una opción.'
   return ''
+}
+
+/** true si el paso parece terminado. Un espacio al final es señal de que falta otra palabra. */
+function looksComplete(id: 'nombre' | 'contacto' | 'lugar', a: Answers): boolean {
+  if (id === 'contacto') return !validate('contacto', a)
+  return !/\s$/.test(a[id]) && a[id].trim().length >= 2
 }
 
 const restrictionsText = (a: Answers) => [...a.restricciones, a.restrNota.trim()].filter(Boolean).join(', ')
@@ -57,7 +77,8 @@ const restrictionsText = (a: Answers) => [...a.restricciones, a.restrNota.trim()
 /**
  * Formulario de contacto como una tira horizontal: en el centro la pregunta actual, a la izquierda
  * lo ya respondido y a la derecha lo que viene, con su contenido real a media opacidad. Al completar, la tira se desliza.
- * Las opciones y la fecha avanzan solas; los textos, con Enter, el botón o tocando la pregunta de al lado.
+ * Todo avanza solo: las opciones y la fecha al elegir, y lo escrito tras una pausa si está completo. Volver
+ * atrás no empuja hacia adelante hasta que se cambia algo. El mensaje es libre: ese se pasa a mano.
  */
 export default function ContactWizard() {
   const [step, setStep] = useState(0)
@@ -105,7 +126,7 @@ export default function ContactWizard() {
 
   // Cada paso nuevo lleva el foco a su campo y, si quedó más arriba, vuelve a mostrar la pregunta.
   useEffect(() => {
-    if (started.current && form.current!.getBoundingClientRect().top < 0) scrollToSection('pasos', 600)
+    if (started.current && form.current!.getBoundingClientRect().top < 0) scrollToSection('pasos', 500)
     started.current = true
     // En celular los nombres de los pasos no entran todos: se corre la lista hasta el actual.
     const crumb = crumbs.current!.children[step] as HTMLElement
@@ -139,6 +160,16 @@ export default function ContactWizard() {
     pickTimer.current = window.setTimeout(() => go(step + 1), PICK_MS)
   }
 
+  /** Al escribir: espera una pausa y avanza si el dato está completo. Cada tecla vuelve a empezar la cuenta. */
+  const advanceAfterTyping = (complete: boolean) => {
+    clearTimeout(pickTimer.current)
+    if (complete) pickTimer.current = window.setTimeout(() => go(step + 1), TYPED_MS)
+  }
+  const type = (key: 'nombre' | 'email' | 'telefono' | 'lugar', value: string) => {
+    set(key, value)
+    advanceAfterTyping(looksComplete(key === 'nombre' || key === 'lugar' ? key : 'contacto', {...a, [key]: value}))
+  }
+
   const skip = () => {
     if (current.id === 'lugar') set('lugar', '')
     if (current.id === 'fecha') set('fecha', '')
@@ -151,7 +182,7 @@ export default function ContactWizard() {
     try {
       const body = {
         nombre: a.nombre.trim(),
-        contacto: a.contacto.trim(),
+        contacto: contactText(a),
         tipo: a.tipo,
         lugar: a.lugar.trim(),
         fecha: a.fecha ? formatLongDate(a.fecha) : 'Sin definir',
@@ -193,7 +224,7 @@ export default function ContactWizard() {
         <input
           data-autofocus
           value={a.nombre}
-          onChange={(e) => set('nombre', e.target.value)}
+          onChange={(e) => type('nombre', e.target.value)}
           autoComplete="name"
           placeholder="Tu nombre"
           aria-label="Nombre"
@@ -202,18 +233,40 @@ export default function ContactWizard() {
       )}
 
       {id === 'contacto' && (
-        <>
+        // Pasar de un campo al otro frena el avance: la persona puede querer dejar los dos.
+        <div className="max-w-3xl" onFocus={() => clearTimeout(pickTimer.current)}>
           <input
             data-autofocus
-            value={a.contacto}
-            onChange={(e) => set('contacto', e.target.value)}
+            type="email"
+            value={a.email}
+            onChange={(e) => type('email', e.target.value)}
             autoComplete="email"
-            placeholder="email o WhatsApp"
-            aria-label="Email o WhatsApp"
-            className="wiz-input max-w-3xl md:!text-4xl"
+            placeholder="Tu email"
+            aria-label="Email"
+            className="wiz-input w-full md:!text-4xl"
           />
-          <p className="meta text-g1 mt-3">Escribinos lo que te quede más cómodo.</p>
-        </>
+          <div className="flex items-center gap-4 my-6">
+            <span className="h-px flex-1 bg-g2" />
+            <span className="font-serif italic text-2xl">o</span>
+            <span className="h-px flex-1 bg-g2" />
+          </div>
+          <input
+            type="tel"
+            value={a.telefono}
+            // Si se pega un número completo después del prefijo, queda solo el pegado.
+            onChange={(e) => type('telefono', e.target.value.slice(Math.max(0, e.target.value.lastIndexOf('+'))))}
+            // Con Tab el navegador selecciona todo: se deja el cursor después del prefijo para no borrarlo al escribir.
+            onFocus={(e) => {
+              const el = e.currentTarget
+              if (el.value === PHONE_PREFIX) requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length))
+            }}
+            autoComplete="tel"
+            placeholder="Tu teléfono"
+            aria-label="Teléfono o WhatsApp"
+            className="wiz-input w-full md:!text-4xl"
+          />
+          <p className="meta text-g1 mt-3">Con uno de los dos alcanza.</p>
+        </div>
       )}
 
       {id === 'tipo' && (
@@ -244,7 +297,7 @@ export default function ContactWizard() {
           <input
             data-autofocus
             value={a.lugar}
-            onChange={(e) => set('lugar', e.target.value)}
+            onChange={(e) => type('lugar', e.target.value)}
             placeholder="Barrio o localidad"
             aria-label="Lugar del evento"
             className="wiz-input max-w-3xl md:!text-4xl"
@@ -265,7 +318,15 @@ export default function ContactWizard() {
         </div>
       )}
 
-      {id === 'personas' && <PeopleTables value={a.personas} onChange={(n) => set('personas', n)} />}
+      {id === 'personas' && (
+        <PeopleTables
+          value={a.personas}
+          onChange={(n) => {
+            set('personas', n)
+            advanceAfterTyping(n > 0)
+          }}
+        />
+      )}
 
       {id === 'mensaje' && (
         <textarea
@@ -321,7 +382,7 @@ export default function ContactWizard() {
           {(
             [
               ['nombre', 'NOMBRE', a.nombre],
-              ['contacto', 'CONTACTO', a.contacto],
+              ['contacto', 'CONTACTO', contactText(a)],
               ['tipo', 'EVENTO', a.tipo],
               ['lugar', 'LUGAR', a.lugar],
               ['fecha', 'FECHA', a.fecha ? formatLongDate(a.fecha) : ''],
@@ -393,7 +454,7 @@ export default function ContactWizard() {
       {/* Tira de preguntas: --w es el ancho de cada una; lo que sobra a los costados deja ver las vecinas. */}
       <div className="-mx-5 md:-mx-10 overflow-x-clip [--w:80vw] md:[--w:clamp(26rem,36vw,40rem)]">
         <div
-          className="flex items-start min-h-[36rem] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+          className="flex items-start min-h-[36rem] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
           style={{transform: `translateX(calc(50% - var(--w) * ${step + 0.5}))`}}
         >
           {STEPS.map((s, i) => {

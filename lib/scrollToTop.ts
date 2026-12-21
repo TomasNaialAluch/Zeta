@@ -1,6 +1,6 @@
 import {jumpTo} from '@/lib/smoothScroll'
 
-const DURATION_MS = 1400
+const DURATION_MS = 800
 const HEADER_OFFSET = 64 // alto del header fijo
 
 // Arranca suave, acelera y frena despacio al llegar (easeInOutCubic).

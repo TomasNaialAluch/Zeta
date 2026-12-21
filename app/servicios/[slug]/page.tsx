@@ -40,8 +40,8 @@ export default function ServicePage({params}: Params) {
               </details>
             ))}
           </section>
-          <Link href="/contacto" className="meta underline underline-offset-4 inline-block mt-12">
-            ENVIAR CONSULTA →
+          <Link href="/contacto" className="meta mt-12 inline-flex h-14 items-center px-10 bg-ink text-paper hover:opacity-80 transition-opacity">
+            PEDIR COTIZACIÓN →
           </Link>
         </div>
         <div className="md:col-span-6 md:col-start-7">

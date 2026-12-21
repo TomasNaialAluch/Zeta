@@ -13,8 +13,8 @@ import {jumpTo} from '@/lib/smoothScroll'
  *  3. La hoja se da vuelta sobre su lomo (izquierda) y revela la página nueva.
  */
 
-const COVER_MS = 650
-const TURN_MS = 950
+const COVER_MS = 450
+const TURN_MS = 650
 const MAX_WAIT_MS = 4000 // por si la página nueva tarda en compilar
 // El video del spinner (ZETA con especias) se ve mientras la hoja tapa la página.
 // MIN_SHOW_MS = lo mínimo que se muestra, aunque la página nueva cargue al instante, para apreciarlo.
@@ -29,8 +29,8 @@ const SPINNERS = [
   '/animaciones/zeta-ia-4-sal.mp4',
   '/animaciones/zeta-ia-5-azucar.mp4',
 ]
-const MIN_SHOW_MS = 2000
-const SPINNER_RATE = 3.2 // los videos duran 7,2 a 8 s; a 3,2x se ven casi enteros en el mínimo. Si cambiás uno, ajustá el otro
+const MIN_SHOW_MS = 1400
+const SPINNER_RATE = 4 // los videos duran 7,2 a 8 s; a 4x se ve buena parte en el mínimo. Si cambiás uno, ajustá el otro
 const EASE_COVER = 'cubic-bezier(.77,0,.18,1)'
 const EASE_TURN = 'cubic-bezier(.65,0,.25,1)'
 

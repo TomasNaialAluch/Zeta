@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import {site} from '@/content/site'
+import WhatsAppLink from '@/components/ui/WhatsAppLink'
 import {servicePages} from '@/content/service-pages'
 
 export default function Footer() {
@@ -12,8 +13,9 @@ export default function Footer() {
           </Link>
         ))}
       </nav>
-      <div className="flex justify-between">
+      <div className="flex flex-wrap justify-between gap-x-6 gap-y-3">
         <span>ZETA — BUENOS AIRES</span>
+        <WhatsAppLink />
         <a href={`https://instagram.com/${site.ig}`} aria-label={`Instagram: @${site.ig}`} className="inline-flex items-center gap-2">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5" />

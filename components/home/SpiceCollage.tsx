@@ -27,8 +27,8 @@ const SPICES = [
 /** Alturas fijas (en %) para que parezcan lomos de libros de distinto tamaño. */
 const HEIGHTS = [82, 96, 74, 100, 88, 92, 70, 98, 84, 94, 76, 100, 86, 72, 96, 80, 90, 78]
 
-const START_MS = 600 // negro puro antes de empezar
-const STAGGER_MS = 130 // retraso entre lomo y lomo
+const START_MS = 150 // negro puro antes de empezar
+const STAGGER_MS = 50 // retraso entre lomo y lomo
 const ENTRY_MS = SPICES.length * STAGGER_MS + 1200
 // Color representativo de cada lomo (mismo orden que SPICES), ajustado para leerse sobre fondo oscuro.
 const SPINE_COLORS = ['hsl(9 61% 61%)','hsl(358 82% 58%)','hsl(2 59% 69%)','hsl(10 69% 58%)','hsl(3 72% 58%)','hsl(12 82% 58%)','hsl(359 58% 58%)','hsl(39 81% 60%)','hsl(22 72% 58%)','hsl(32 90% 58%)','hsl(43 90% 63%)','hsl(96 55% 58%)','hsl(76 79% 58%)','hsl(19 68% 58%)','hsl(32 55% 58%)','hsl(28 55% 58%)','hsl(32 55% 58%)','hsl(25 55% 58%)']

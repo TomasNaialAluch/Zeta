@@ -63,13 +63,13 @@ export const jsonLd = {
   description: 'Chef privado en Buenos Aires: cenas privadas, eventos, pop ups y colaboraciones.',
   url: site.url,
   image: `${site.url}/og.jpg`,
-  areaServed: {'@type': 'City', name: 'Buenos Aires'},
+  areaServed: ['Ciudad Autónoma de Buenos Aires', 'Gran Buenos Aires', 'Argentina'],
   provider: {'@type': 'Person', name: 'Damián Lezcano', jobTitle: 'Chef', url: `${site.url}/sobre-mi`},
   sameAs: [`https://instagram.com/${site.ig}`],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Servicios',
-    itemListElement: ['Cenas privadas', 'Eventos', 'Pop ups', 'Colaboraciones'].map((name) => ({
+    itemListElement: ['Eventos privados y catering personalizado', 'Experiencias gastronómicas y chef a domicilio', 'Eventos corporativos y colaboraciones con marcas'].map((name) => ({
       '@type': 'Offer',
       itemOffered: {'@type': 'Service', name},
     })),

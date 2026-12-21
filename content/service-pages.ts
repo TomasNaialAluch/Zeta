@@ -11,6 +11,9 @@ export type ServicePage = {
 
 export const faq: [question: string, answer: string][] = [
   ['¿Cuánto sale?', 'Se cotiza según la cantidad de personas, el menú, el lugar y lo que haga falta de servicio. Escribinos con esos datos y te pasamos una propuesta.'],
+  ['¿Qué incluye?', 'Diseño del menú, planificación, compra de materia prima, producción, ejecución gastronómica y limpieza del espacio de trabajo. Mozos, vajilla, equipamiento, bebidas y traslado se cotizan aparte, según lo que necesite el evento.'],
+  ['¿En qué zonas trabajan?', 'En CABA, Gran Buenos Aires y cualquier parte del país, con coordinación previa. El traslado se cotiza según la ubicación.'],
+  ['¿Cómo reservo la fecha?', 'Respondemos dentro de las 24 horas hábiles. La fecha se confirma con una seña del 50%, según las políticas de cancelación de ZETA.'],
   ['¿Con cuánta anticipación hay que reservar?', 'Cuanto antes, mejor, sobre todo para fines de semana y diciembre. Si la fecha está cerca, consultanos igual.'],
   ['¿Hay un mínimo de personas?', 'Hicimos desde una cena para 5 hasta un evento para 150. Contanos cuántos son y vemos cómo encararlo.'],
   ['¿Se puede adaptar el menú?', 'El menú se conversa antes. Avisanos si hay alergias, restricciones o gente que no come algo, así te decimos qué se puede hacer.'],

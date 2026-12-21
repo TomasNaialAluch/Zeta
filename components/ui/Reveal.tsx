@@ -28,7 +28,7 @@ export default function Reveal({
       ([entry]) => {
         if (!entry.isIntersecting) return
         observer.disconnect()
-        tween = gsap.to(element, {opacity: 1, y: 0, duration: 1.2, ease: 'power3.out'})
+        tween = gsap.to(element, {opacity: 1, y: 0, duration: 0.7, ease: 'power3.out'})
       },
       {threshold: 0.1, rootMargin: '0px 0px -8% 0px'},
     )

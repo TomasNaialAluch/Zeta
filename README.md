@@ -174,9 +174,9 @@ assets-src/     Material de trabajo (no se publica)
 
 | Para cambiar | Archivo |
 | --- | --- |
-| Dominio, Instagram, título | `content/site.ts` |
+| Dominio, Instagram, WhatsApp, título | `content/site.ts` |
 | Menú | `content/navigation.ts` |
-| Servicios del inicio y pasos para contratar | `content/services.ts` |
+| Servicios del inicio, pasos para contratar, qué incluye y zonas | `content/services.ts` |
 | Páginas de servicio y preguntas frecuentes | `content/service-pages.ts` |
 | Textos largos de cada trabajo | `content/project-texts.ts` |
 | SEO (títulos, descripciones, datos estructurados) | `lib/seo.ts` y `metadata` de cada página |

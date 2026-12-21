@@ -27,20 +27,26 @@ export default function Header() {
         <NavLink href="/" className="font-serif text-2xl" onNavigate={closeMenu}>
           ZETA
         </NavLink>
-        <nav className="hidden md:flex gap-8 meta">
-          {navLinks.map(({label, href}) => (
-            <NavLink key={href} href={href} className="hover:opacity-60 transition-opacity">
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <button
-          className="md:hidden meta h-12 px-2"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? 'CERRAR' : 'MENÚ'}
-        </button>
+        <div className="flex items-center gap-3 md:gap-8">
+          <nav className="hidden md:flex gap-8 meta">
+            {navLinks.map(({label, href}) => (
+              <NavLink key={href} href={href} className="hover:opacity-60 transition-opacity">
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          {/* Siempre a la vista, también en celular. */}
+          <NavLink href="/contacto" onNavigate={closeMenu} className="meta inline-flex h-10 items-center px-4 border border-current rounded-full hover:opacity-60 transition-opacity">
+            COTIZAR
+          </NavLink>
+          <button
+            className="md:hidden meta h-12 px-2"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? 'CERRAR' : 'MENÚ'}
+          </button>
+        </div>
       </header>
       {menuOpen && <MobileMenu onNavigate={closeMenu} />}
     </>

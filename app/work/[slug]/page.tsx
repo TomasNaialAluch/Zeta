@@ -57,6 +57,12 @@ export default async function ProjectPage({params}: Params) {
         </section>
       )}
 
+      <div className="px-5 md:px-10 pt-16">
+        <Link href="/contacto" className="meta inline-flex h-14 items-center px-10 bg-ink text-paper hover:opacity-80 transition-opacity">
+          PEDIR COTIZACIÓN →
+        </Link>
+      </div>
+
       <Link href={`/trabajos/${next.slug}`} className="block px-5 md:px-10 py-24">
         <span className="meta">PRÓXIMO PROYECTO →</span>
         <span className="h-xl block mt-2">{next.title}</span>
