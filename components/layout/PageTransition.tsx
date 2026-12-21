@@ -29,8 +29,8 @@ const SPINNERS = [
   '/animaciones/zeta-ia-4-sal.mp4',
   '/animaciones/zeta-ia-5-azucar.mp4',
 ]
-const MIN_SHOW_MS = 4000
-const SPINNER_RATE = 1.6 // el video dura 7,2 s; a 1,6x se ve casi entero en el mínimo
+const MIN_SHOW_MS = 2000
+const SPINNER_RATE = 3.2 // los videos duran 7,2 a 8 s; a 3,2x se ven casi enteros en el mínimo. Si cambiás uno, ajustá el otro
 const EASE_COVER = 'cubic-bezier(.77,0,.18,1)'
 const EASE_TURN = 'cubic-bezier(.65,0,.25,1)'
 
@@ -61,7 +61,6 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
   const shade = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const spinnerIdx = useRef(-1) // cuál se mostró/precargó última vez
-  const hint = useRef<HTMLSpanElement>(null)
   const shownAt = useRef(0)
   const skipRequested = useRef(false) // el usuario pidió saltar la espera mínima
   const skipNow = useRef<(() => void) | null>(null)
@@ -164,11 +163,6 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
       shownAt.current = performance.now()
       skipRequested.current = false
       skipNow.current = null
-      if (hint.current) {
-        hint.current.getAnimations().forEach((a) => a.cancel())
-        hint.current.style.opacity = '0'
-        hint.current.animate([{opacity: 0}, {opacity: 1}], {delay: 1100, duration: 600, fill: 'forwards'})
-      }
       if (videoEl) {
         videoEl.currentTime = 0
         videoEl.playbackRate = SPINNER_RATE
@@ -246,13 +240,6 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
             tabIndex={-1}
             className="absolute left-0 top-1/2 w-full -translate-y-1/2 aspect-video object-cover pointer-events-none select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] landscape:inset-0 landscape:top-0 landscape:h-full landscape:translate-y-0 landscape:aspect-auto landscape:[mask-image:none] landscape:[-webkit-mask-image:none]"
           />
-          <span
-            ref={hint}
-            className="absolute bottom-8 left-0 right-0 text-center text-[11px] uppercase tracking-[0.2em] text-ink/40 select-none"
-            style={{opacity: 0}}
-          >
-            Clic o tocá para continuar
-          </span>
           {/* Sombra de pliegue que se oscurece mientras la hoja se levanta. */}
           <div
             ref={shade}
