@@ -12,6 +12,7 @@ Este README está pensado para que alguien (una persona o un asistente de IA) pu
 | --- | --- |
 | Página | https://zetalezcano.com.ar |
 | Panel de administración | https://zetalezcano.com.ar/admin |
+| Instagram del chef | https://www.instagram.com/zeta.lezcano/ (@zeta.lezcano) |
 | URL de respaldo (Firebase) | https://zeta--zeta-web-41868.us-central1.hosted.app |
 | Repositorio (**es público**) | https://github.com/TomasNaialAluch/Zeta |
 | Consola de Firebase | https://console.firebase.google.com/project/zeta-web-41868/overview |
