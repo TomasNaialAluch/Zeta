@@ -116,10 +116,9 @@ export default function SpiceCollage() {
         target.style.transition = 'color .6s ease'
         target.style.color = color
       }
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (reduce) return paint()
 
       // Una bolita del color del lomo vuela desde el toque hasta el texto y lo tiñe al llegar.
+      // La pide la persona con su click: se anima siempre, incluso con "reducir movimiento".
       const box = target.getBoundingClientRect()
       const orb = document.createElement('div')
       orb.setAttribute('aria-hidden', 'true')

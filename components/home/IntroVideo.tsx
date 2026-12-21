@@ -5,7 +5,8 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 /**
  * Intro de la home: un video de 15 s (chef en primera persona, especias, sartén, muñeco y ZETA
  * formándose en el lente). Se ve una sola vez por sesión, se puede omitir desde el primer
- * segundo con un botón bien visible y, si el sistema pide "reducir movimiento", no se muestra.
+ * segundo con un botón bien visible. Se muestra también con "reducir movimiento" (Windows lo activa al
+ * apagar los efectos de animación): es parte de la identidad y se corta con un toque.
  *
  * El video arranca sin sonido (los navegadores bloquean el audio automático); el botón "Sonido"
  * lo activa. Al terminar o saltar se hace un fundido y se avisa al Hero (evento `zeta:intro-done`)
@@ -26,17 +27,16 @@ export default function IntroVideo() {
     setStage(s => (s === 'play' ? 'fade' : s))
   }, [])
 
-  // Decide si la intro corresponde: una vez por sesión y sin "reducir movimiento".
+  // Decide si la intro corresponde: una vez por sesión.
   useEffect(() => {
     let seen = false
     try {
       seen = sessionStorage.getItem(SESSION_KEY) === '1'
     } catch {}
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // Con ahorro de datos o conexión lenta tampoco se muestra: son varios MB.
     const conn = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection
     const slow = conn?.saveData || ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '')
-    if (seen || reduce || slow) {
+    if (seen || slow) {
       setStage('done')
       return
     }
