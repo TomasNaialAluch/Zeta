@@ -119,12 +119,15 @@ export default function SpiceCollage() {
 
       // Una bolita del color del lomo vuela desde el toque hasta el texto y lo tiñe al llegar.
       // La pide la persona con su click: se anima siempre, incluso con "reducir movimiento".
-      const box = target.getBoundingClientRect()
+      // Se mide la palabra y no su renglón, que ocupa todo el ancho: si no, la bolita cae al costado.
+      const word = document.createRange()
+      word.selectNodeContents(target)
+      const box = word.getBoundingClientRect()
       const orb = document.createElement('div')
       orb.setAttribute('aria-hidden', 'true')
       orb.style.cssText = `position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;z-index:50;background:${color};box-shadow:0 0 28px 6px ${color}`
       document.body.appendChild(orb)
-      const tx = Math.min(box.left + box.width / 2, window.innerWidth - 20)
+      const tx = box.left + box.width / 2
       const ty = box.top + box.height / 2
       const mx = (e.clientX + tx) / 2
       const my = Math.min(e.clientY, ty) - 90 // pasa por arriba, en arco
