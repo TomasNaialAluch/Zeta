@@ -124,7 +124,7 @@ git push
 
 | URL | Carpeta | Contenido |
 | --- | --- | --- |
-| `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), Hero, servicios y cómo contratar, "La experiencia" (videos), trabajos realizados (rueda para elegir y tarjetas) |
+| `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), Hero, servicios y cómo contratar, "La experiencia" (videos), trabajos realizados (con la rueda del costado para saltar de uno a otro) |
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
 | `/contacto` | `app/contact/` | Formulario paso a paso en una tira que se desliza. Obligatorios: nombre, contacto y tipo de evento |

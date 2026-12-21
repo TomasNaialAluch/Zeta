@@ -3,6 +3,9 @@ body{background:#F4F1EB;color:#0E0E0E;-webkit-font-smoothing:antialiased}
 .meta{font-family:var(--sans);font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.6}
 .h-xl{font-family:var(--serif);line-height:.9;letter-spacing:-.02em;font-size:clamp(3.5rem,14vw,12rem)}
 .rv{opacity:0;transform:translateY(28px)}
+@keyframes dial-pick{0%{letter-spacing:0}40%{letter-spacing:.06em}100%{letter-spacing:0}}
+.dial-picked{animation:dial-pick .45s ease-out}
+@media (prefers-reduced-motion:reduce){.dial-picked{animation:none}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 input,select,textarea{background:transparent;border-bottom:1px solid #0E0E0E;padding:14px 0;width:100%;outline:none;border-radius:0;font-size:16px}
 
