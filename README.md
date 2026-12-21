@@ -141,6 +141,7 @@ Se entra con **zetalezcano@gmail.com**.
 - **Calendario:** vista mensual. Naranja = falta aceptar, verde = aceptado.
 - **Eventos:** crear, editar, ordenar, subir varias fotos y elegir la principal. Publicar con "Guardar y publicar".
 - **Videos:** los de "La experiencia". MP4 hasta 200 MB, portada automática que se puede cambiar.
+- **Sobre mí:** foto y textos de la página Sobre mí. Publicar con "Guardar y publicar".
 
 ---
 
@@ -152,9 +153,10 @@ Se entra con **zetalezcano@gmail.com**.
 | Firestore `fotos` | Fotos subidas desde el admin (se achican en el navegador, menos de 1 MB) |
 | Firestore `config/eventos` | Lista de eventos publicada |
 | Firestore `config/videos` | Lista de videos publicada |
+| Firestore `config/sobre-mi` | Foto y textos de Sobre mí |
 | Storage `videos/` | Archivos de video |
 
-**Importante:** [`content/projects.ts`](content/projects.ts) y [`content/experience.ts`](content/experience.ts) son solo el contenido inicial. Una vez que se guarda algo desde el admin, manda Firestore y editar esos archivos no cambia la página.
+**Importante:** [`content/projects.ts`](content/projects.ts), [`content/experience.ts`](content/experience.ts) y [`content/about.ts`](content/about.ts) son solo el contenido inicial. Una vez que se guarda algo desde el admin, manda Firestore y editar esos archivos no cambia la página.
 
 ---
 
@@ -164,7 +166,7 @@ Se entra con **zetalezcano@gmail.com**.
 app/            Páginas y rutas de API (app/api/...)
 components/     admin/  contact/  home/  layout/  projects/  ui/
 content/        Textos y datos fijos
-lib/            firebase-admin, firebase-client, projects-store, videos-store, dev-store, seo
+lib/            firebase-admin, firebase-client, projects-store, videos-store, about-store, dev-store, seo
 public/         Fotos, videos originales, animaciones, og.jpg
 assets-src/     Material de trabajo (no se publica)
 ```
@@ -229,7 +231,7 @@ La clave nunca va al repo ni a un chat.
 - [ ] Alta en Google Search Console y enviar `/sitemap.xml`.
 - [ ] El link en Instagram lo pone el chef.
 - [ ] Opcional: perfil de Google Business como negocio a domicilio, sin dirección.
-- [ ] Fotos que faltan en algunos trabajos y en Sobre mí.
+- [ ] Fotos que faltan en algunos trabajos.
 
 ---
 
