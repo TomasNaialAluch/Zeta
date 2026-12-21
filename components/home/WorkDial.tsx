@@ -14,7 +14,8 @@ import {jumpTo} from '@/lib/smoothScroll'
  */
 
 const MAX_ROW = 56 // alto de cada fila (px); se achica si no entran todos los trabajos
-const RADIUS = 440 // radio de la rueda (px)
+const MIN_RADIUS = 440 // radio de la rueda (px); crece con más trabajos
+const MAX_SAG = 32 // cuánto se pueden meter las puntas hacia el borde (px): más, y se salen de la pantalla
 const PAD = 24
 const MIN_SCALE = 0.4
 
@@ -34,6 +35,7 @@ export default function WorkDial({projects}: {projects: Project[]}) {
   }, [projects.length])
   const HEIGHT = PAD * 2 + ROW * projects.length
   const CENTER_Y = HEIGHT / 2
+  const RADIUS = Math.max(MIN_RADIUS, (((projects.length - 1) / 2) * ROW) ** 2 / (2 * MAX_SAG))
   const [visible, setVisible] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0) // trabajo visible en pantalla
@@ -148,7 +150,7 @@ export default function WorkDial({projects}: {projects: Project[]}) {
 
     if (isOpen || Math.abs(goal - y) > 0.3) raf.current = requestAnimationFrame(paint)
     else raf.current = 0
-  }, [projects, CENTER_Y, ROW])
+  }, [projects, CENTER_Y, ROW, RADIUS])
 
   const startPaint = useCallback(() => {
     if (!raf.current) raf.current = requestAnimationFrame(paint)
