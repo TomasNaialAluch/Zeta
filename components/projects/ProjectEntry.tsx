@@ -20,8 +20,11 @@ export default function ProjectEntry({p}: {p: Project}) {
           )}
         </div>
         <div className="md:col-span-6 min-w-0">
-          <p className="meta text-g1">{[p.n, p.type, p.guests].filter(Boolean).join(' · ')}</p>
+          <p className="meta">
+            <span className="text-g1">{p.n}</span> {p.type}
+          </p>
           <h3 className="font-serif text-4xl md:text-6xl leading-none mt-2 break-words group-hover:italic">{p.title}</h3>
+          {p.guests && <p className="meta text-g1 mt-2">{p.guests}</p>}
           <span className="meta mt-3 md:mt-5 inline-block underline underline-offset-4">VER TRABAJO →</span>
         </div>
       </Link>

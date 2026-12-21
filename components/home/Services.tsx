@@ -26,10 +26,17 @@ export default function Services() {
       <Reveal className="border-t border-g2 pt-6 mt-6">
         <h2 className="meta mb-6">CÓMO CONTRATAR</h2>
         <ol className="grid md:grid-cols-3 gap-6 md:gap-10">
-          {hiringSteps.map((step, i) => (
-            <li key={step} className="flex gap-4">
+          {hiringSteps.map(({text, link}, i) => (
+            <li key={text} className="flex gap-4">
               <span className="meta text-g1 pt-1">{i + 1}</span>
-              <span className="font-serif text-2xl leading-tight">{step}</span>
+              <div>
+                <p className="font-serif text-2xl leading-tight">{text}</p>
+                {link && (
+                  <Link href={link.href} className="meta inline-block py-2 underline underline-offset-4 hover:opacity-60 transition-opacity">
+                    {link.label} →
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ol>

@@ -33,10 +33,15 @@ export default function ServicePage({params}: Params) {
           ))}
           <section className="mt-16">
             <h2 className="meta">PREGUNTAS FRECUENTES</h2>
-            {faq.map(([question, answer]) => (
+            {faq.map(([question, answer, link]) => (
               <details key={question} className="border-t border-g2 py-4 first-of-type:mt-3">
                 <summary className="cursor-pointer font-serif text-xl">{question}</summary>
                 <p className="mt-3">{answer}</p>
+                {link && (
+                  <Link href={link.href} className="meta mt-3 inline-block underline underline-offset-4">
+                    {link.label} →
+                  </Link>
+                )}
               </details>
             ))}
           </section>

@@ -22,10 +22,10 @@ export const services: Service[] = [
   },
 ]
 
-export const hiringSteps = [
-  'Nos contás la fecha, el lugar, cuántos van a ser y qué tenés en mente.',
-  'Te respondemos dentro de las 24 horas hábiles y armamos un presupuesto a medida.',
-  'La fecha se reserva con una seña del 50%, según las políticas de cancelación de ZETA.',
+export const hiringSteps: {text: string; link?: {label: string; href: string}}[] = [
+  {text: 'Nos contás la fecha, el lugar, cuántos van a ser y qué tenés en mente.'},
+  {text: 'Te respondemos dentro de las 24 horas hábiles y armamos un presupuesto a medida.'},
+  {text: 'La fecha se reserva con una seña del 50%, según las políticas de cancelación de ZETA.', link: {label: 'TÉRMINOS Y CONDICIONES', href: '/terminos'}},
 ]
 
 /** Qué entra siempre, qué se cotiza según el evento y dónde se trabaja. */

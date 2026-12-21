@@ -33,7 +33,10 @@ export function pageMeta({
 
 // Textos para buscadores de los eventos conocidos. Uno nuevo cargado desde /admin usa el texto automático.
 const projectSeo: Record<string, [title: string, description: string]> = {
-  burga: ['Hamburguesas para eventos en Buenos Aires — ZETA', 'Hamburguesas para un evento de 150 invitados en Buenos Aires: fuego, producción y servicio por ZETA, Damián Lezcano.'],
+  uchi: ['UCHI × ZETA, menú por pasos — ZETA', 'Una experiencia gastronómica de menú por pasos, con servicio de mesa. Colaboración entre UCHI y ZETA.'],
+  'uchi-pp': ['PP, panchos de autor por UCHI × ZETA — ZETA', 'Panchos de autor, papas fritas, birra, buena música y un bingo musical: el encuentro descontracturado de UCHI × ZETA.'],
+  sanguches: ['Sanguches para un evento de 150 personas — ZETA', 'Sanguches de carne desmechada, papines bravos y curry para un evento de 150 personas, por ZETA.'],
+  burga: ['Hamburguesas para eventos en Buenos Aires — ZETA', 'Hamburguesas para un evento en Buenos Aires: fuego, producción y servicio por ZETA, Damián Lezcano.'],
   'rock-n-roll': ['Asado para eventos en Buenos Aires — ZETA', 'Parrilla para un evento de 50 invitados en Buenos Aires: chorizos, achuras, brasas y servicio. Mirá cómo trabaja ZETA.'],
   peru: ['Cena peruana a domicilio en Buenos Aires — ZETA', 'Cena privada de cocina peruana para 5 personas: aguachile, lomo saltado y suspiro limeño. Un menú de ZETA en Buenos Aires.'],
   mar: ['Cena privada de pescados y mariscos en Buenos Aires — ZETA', 'Handrolls, sashimi, trucha, lisa y langostinos. Una cena privada de mar por el chef Damián Lezcano en Buenos Aires.'],

@@ -128,6 +128,8 @@ git push
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
 | `/contacto` | `app/contact/` | Formulario paso a paso en una tira que se desliza. Obligatorios: nombre, contacto y tipo de evento |
+| `/scy` | `app/scy/` | SCY, las viandas: unidad aparte, con WhatsApp para el menú semanal |
+| `/terminos` | `app/terms/` | Términos y condiciones de contratación |
 | `/servicios/<slug>` | `app/servicios/` | Cenas privadas, asados, eventos de empresa, cumpleaños |
 
 Las carpetas de `app/` están en inglés y las URLs en español: lo resuelven los `redirects` y `rewrites` de [`next.config.js`](next.config.js). Los links internos van siempre en español.
@@ -176,6 +178,8 @@ assets-src/     Material de trabajo (no se publica)
 | --- | --- |
 | Dominio, Instagram, WhatsApp, título | `content/site.ts` |
 | Menú | `content/navigation.ts` |
+| Términos y condiciones (texto aprobado por ZETA) | `content/terms.ts` |
+| SCY | `content/scy.ts` |
 | Servicios del inicio, pasos para contratar, qué incluye y zonas | `content/services.ts` |
 | Páginas de servicio y preguntas frecuentes | `content/service-pages.ts` |
 | Textos largos de cada trabajo | `content/project-texts.ts` |

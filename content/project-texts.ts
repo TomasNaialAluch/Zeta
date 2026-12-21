@@ -3,7 +3,19 @@
  * "contexto" cargado desde /admin: lo que escribas ahí le gana a esto. Párrafos separados por línea en blanco.
  */
 export const projectTexts: Record<string, string> = {
-  burga: `Un evento de hamburguesas para 150 invitados en Buenos Aires. ZETA se ocupó de la cocina de punta a punta: el fuego, la producción y el servicio.
+  uchi: `UCHI × ZETA es una colaboración entre dos proyectos que comparten una manera de entender la gastronomía y la hospitalidad.
+
+Este encuentro fue una experiencia gastronómica de menú por pasos, con servicio de mesa.
+
+Nos divierte explorar distintos formatos sin perder nuestra identidad.`,
+
+  'uchi-pp': `PP es el otro encuentro de UCHI × ZETA: una propuesta totalmente descontracturada, con panchos de autor, papas fritas, birra, buena música y un bingo musical para cerrar.
+
+UCHI × ZETA es una colaboración entre dos proyectos que comparten una manera de entender la gastronomía y la hospitalidad.`,
+
+  sanguches: `Un evento para 150 personas, con una propuesta de sanguches de carne desmechada, papines bravos y curry.`,
+
+  burga: `Un evento de hamburguesas en Buenos Aires. ZETA se ocupó de la cocina de punta a punta: el fuego, la producción y el servicio.
 
 Cocinar hamburguesas para mucha gente es sobre todo un trabajo de organización. El producto tiene que estar listo antes, el fuego tiene que aguantar y cada hamburguesa tiene que salir en su punto, sea la primera o la última.
 

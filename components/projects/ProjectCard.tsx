@@ -21,7 +21,8 @@ export default function ProjectCard({p}: {p: Project}) {
         </div>
       )}
       <h3 className="font-serif text-xl md:text-3xl leading-none mt-3 break-words group-hover:italic">{p.title}</h3>
-      <p className="meta text-g1 mt-1">{[p.type, p.guests].filter(Boolean).join(' · ')}</p>
+      <p className="meta mt-1">{p.type}</p>
+      {p.guests && <p className="meta text-g1">{p.guests}</p>}
     </Link>
   )
 }
