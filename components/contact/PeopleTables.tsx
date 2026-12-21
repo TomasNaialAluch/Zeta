@@ -211,6 +211,7 @@ export default function PeopleTables({value, onChange}: {value: number; onChange
           −
         </button>
         <input
+          data-autofocus
           type="number"
           onKeyDown={(e) => {
             const delta = ({ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1} as Record<string, number>)[e.key]

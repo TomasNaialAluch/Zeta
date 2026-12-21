@@ -127,7 +127,7 @@ git push
 | `/` | `app/page.tsx` | Hero (con botón para ver el video de presentación), servicios y cómo contratar, "La experiencia" (videos), trabajos realizados |
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
-| `/contacto` | `app/contact/` | Formulario en una sola pantalla. Obligatorios: nombre, contacto y tipo de evento |
+| `/contacto` | `app/contact/` | Formulario paso a paso en una tira que se desliza. Obligatorios: nombre, contacto y tipo de evento |
 | `/servicios/<slug>` | `app/servicios/` | Cenas privadas, asados, eventos de empresa, cumpleaños |
 
 Las carpetas de `app/` están en inglés y las URLs en español: lo resuelven los `redirects` y `rewrites` de [`next.config.js`](next.config.js). Los links internos van siempre en español.
@@ -259,5 +259,5 @@ La clave nunca va al repo ni a un chat.
 ## Otros documentos
 
 - [`README-ANIMACIONES.md`](README-ANIMACIONES.md): plan de las animaciones de especias.
-- [`README-CONTACTO.md`](README-CONTACTO.md): plan original del formulario paso a paso (reemplazado por una sola pantalla) y de las mesas interactivas.
+- [`README-CONTACTO.md`](README-CONTACTO.md): diseño del formulario paso a paso.
 - [`README-SEO.md`](README-SEO.md): detalle de los cambios de SEO. Las instrucciones de merge de ese archivo ya se hicieron.
