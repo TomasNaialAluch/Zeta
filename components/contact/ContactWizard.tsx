@@ -68,6 +68,7 @@ export default function ContactWizard() {
   const form = useRef<HTMLFormElement>(null)
   const started = useRef(false)
   const pickTimer = useRef(0)
+  const crumbs = useRef<HTMLOListElement>(null)
   const restored = useRef(false)
   const typeGroup = useRef<HTMLDivElement>(null)
 
@@ -106,6 +107,9 @@ export default function ContactWizard() {
   useEffect(() => {
     if (started.current && form.current!.getBoundingClientRect().top < 0) scrollToSection('pasos', 600)
     started.current = true
+    // En celular los nombres de los pasos no entran todos: se corre la lista hasta el actual.
+    const crumb = crumbs.current!.children[step] as HTMLElement
+    crumbs.current!.scrollTo({left: crumb.offsetLeft - 40, behavior: 'smooth'})
     const t = setTimeout(() => {
       form.current?.querySelector<HTMLElement>('[data-active] [data-autofocus]')?.focus({preventScroll: true})
     }, 80)
@@ -193,7 +197,7 @@ export default function ContactWizard() {
           autoComplete="name"
           placeholder="Tu nombre"
           aria-label="Nombre"
-          className="wiz-input max-w-3xl"
+          className="wiz-input max-w-3xl md:!text-4xl"
         />
       )}
 
@@ -206,7 +210,7 @@ export default function ContactWizard() {
             autoComplete="email"
             placeholder="email o WhatsApp"
             aria-label="Email o WhatsApp"
-            className="wiz-input max-w-3xl"
+            className="wiz-input max-w-3xl md:!text-4xl"
           />
           <p className="meta text-g1 mt-3">Escribinos lo que te quede más cómodo.</p>
         </>
@@ -225,7 +229,7 @@ export default function ContactWizard() {
                 set('tipo', t)
                 advanceAfterPick()
               }}
-              className={`font-serif text-2xl md:text-4xl px-6 py-3 border border-ink rounded-full transition-colors duration-200 outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2 focus:ring-offset-paper ${
+              className={`font-serif text-2xl md:text-3xl px-6 py-3 border border-ink rounded-full transition-colors duration-200 outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2 focus:ring-offset-paper ${
                 a.tipo === t ? 'bg-ink text-paper' : 'hover:bg-g2/70'
               }`}
             >
@@ -243,19 +247,19 @@ export default function ContactWizard() {
             onChange={(e) => set('lugar', e.target.value)}
             placeholder="Barrio o localidad"
             aria-label="Lugar del evento"
-            className="wiz-input max-w-3xl"
+            className="wiz-input max-w-3xl md:!text-4xl"
           />
           <p className="meta text-g1 mt-3">Contanos también si es una casa, un salón, una oficina…</p>
         </>
       )}
 
       {id === 'fecha' && (
-        <div className="lg:flex lg:gap-12 lg:items-start">
+        <div>
           <DatePicker value={a.fecha} onChange={(iso) => {
               set('fecha', iso)
               advanceAfterPick()
             }} />
-          <p className="font-serif text-3xl lg:text-4xl mt-6 lg:mt-10 min-h-[2.5em] leading-tight">
+          <p className="font-serif text-3xl mt-6 min-h-[2.5em] leading-tight">
             {a.fecha ? <em>{formatLongDate(a.fecha)}</em> : <span className="text-g2">Elegí un día.</span>}
           </p>
         </div>
@@ -363,7 +367,7 @@ export default function ContactWizard() {
             style={{width: `${progress}%`}}
           />
         </div>
-        <ol className="flex gap-x-5 md:gap-x-8 mt-4 overflow-x-auto whitespace-nowrap pb-1">
+        <ol ref={crumbs} className="relative flex gap-x-5 md:gap-x-8 mt-4 overflow-x-auto whitespace-nowrap pb-1">
           {STEPS.map((s, i) => {
             const reachable = i <= maxStep
             return (
@@ -387,7 +391,7 @@ export default function ContactWizard() {
       </div>
 
       {/* Tira de preguntas: --w es el ancho de cada una; lo que sobra a los costados deja ver las vecinas. */}
-      <div className="-mx-5 md:-mx-10 overflow-x-clip [--w:80vw] md:[--w:min(62vw,56rem)]">
+      <div className="-mx-5 md:-mx-10 overflow-x-clip [--w:80vw] md:[--w:clamp(26rem,36vw,40rem)]">
         <div
           className="flex items-start min-h-[36rem] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
           style={{transform: `translateX(calc(50% - var(--w) * ${step + 0.5}))`}}
@@ -410,7 +414,7 @@ export default function ContactWizard() {
                       {String(i + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
                       {s.optional ? ' — OPCIONAL' : ''}
                     </p>
-                    <h2 className="font-serif text-4xl md:text-6xl leading-[0.95] tracking-tight mb-8 md:mb-10">{s.question}</h2>
+                    <h2 className="font-serif text-4xl md:text-5xl xl:text-6xl leading-[0.95] tracking-tight mb-8 md:mb-10">{s.question}</h2>
 
                     {fields(s.id)}
 
@@ -421,7 +425,7 @@ export default function ContactWizard() {
                       </p>
                     )}
 
-                    <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+                    <div className={`mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 transition-opacity duration-700 ${active ? '' : 'opacity-0'}`}>
                       {i > 0 && (
                         <button type="button" onClick={() => go(i - 1)} className="meta py-3 hover:opacity-60 transition-opacity">
                           ← VOLVER
