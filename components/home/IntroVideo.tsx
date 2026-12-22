@@ -5,7 +5,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 /**
  * Intro de la home: un video de 15 s (chef en primera persona, especias, sartén, muñeco y ZETA
  * formándose en el lente). Se ve una sola vez por sesión y se puede omitir desde el primer
- * segundo con un botón translúcido en el centro, donde está la mirada. Con mouse, el video se
+ * segundo con un botón translúcido apenas debajo del centro, donde está la mirada. Con mouse, el video se
  * acelera a medida que el cursor se acerca al botón. Se muestra también con "reducir movimiento"
  * (Windows lo activa al apagar los efectos de animación): es parte de la identidad.
  *
@@ -150,7 +150,7 @@ export default function IntroVideo() {
         type="button"
         onClick={finish}
         className="meta absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-14 px-9 rounded-full border border-white/50 bg-black/45 text-white backdrop-blur-sm hover:bg-black/60 focus-visible:bg-black/60 transition-[top,background-color] duration-500"
-        style={{top: logo ? 'calc(50% + min(13vw, 23svh) + 44px)' : '50%'}}
+        style={{top: logo ? 'calc(50% + min(13vw, 23svh) + 44px)' : 'calc(50% + min(8vw, 14svh))'}}
       >
         OMITIR →
       </button>
