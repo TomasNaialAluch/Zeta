@@ -470,7 +470,7 @@ export default function ContactWizard() {
               >
                 {/* Solo se dibujan las cercanas. Las de los costados se ven, pero no se pueden tocar por dentro. */}
                 {Math.abs(i - step) <= 2 && (
-                  <div {...(active ? {} : {inert: ''})}>
+                  <div {...(active ? {} : ({inert: ''} as object))}>
                     <p className="meta text-g1 mb-3">
                       {String(i + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
                       {s.optional ? ' — OPCIONAL' : ''}
