@@ -1,9 +1,10 @@
 'use client'
 import {useEffect, useRef, useState} from 'react'
 import DatePicker, {formatLongDate} from '@/components/contact/DatePicker'
-import PeopleTables from '@/components/contact/PeopleTables'
+import PeopleTables from '@/components/contact/tira/PeopleTables'
 import ThankYou from '@/components/contact/ThankYou'
 import {site} from '@/content/site'
+import {digits, isEmail, isPhone} from '@/lib/contact-fields'
 import {scrollToSection} from '@/lib/scrollToTop'
 
 type Answers = {
@@ -40,13 +41,6 @@ const DRAFT_KEY = 'zeta-contacto'
 const PICK_MS = 450 // pausa para ver lo elegido antes de avanzar solo
 const TYPED_MS = 1500 // sin escribir por este tiempo, con el dato completo, se avanza solo
 
-const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
-const digits = (v: string) => v.replace(/\D/g, '')
-/** Un celular argentino (549…) tiene 13 dígitos; para el resto alcanza con un largo razonable. */
-const isPhone = (v: string) => {
-  const d = digits(v)
-  return /^[+()\-\s\d]+$/.test(v) && (d.startsWith('549') ? d.length === 13 : d.length >= 8 && d.length <= 15)
-}
 /** El teléfono escrito, o '' si quedó solo el prefijo (o parte de él). */
 const phoneOf = (a: Answers) => (digits(PHONE_PREFIX).startsWith(digits(a.telefono)) ? '' : a.telefono.trim())
 /** Lo que recibe ZETA: el email, el teléfono o los dos. */

@@ -1,6 +1,5 @@
 /** Términos y condiciones de contratación. Es el texto de ZETA tal cual: no editarlo sin que lo apruebe. */
 export const termsTitle = 'Términos y condiciones de contratación'
-export const termsValidity = 'Vigencia: 2027'
 export const termsIntro =
   'Cada experiencia requiere planificación, organización, compromiso y dedicación. Las siguientes condiciones buscan garantizar una relación clara y transparente entre ZETA y quienes confían en nuestro trabajo.'
 

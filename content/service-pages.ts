@@ -14,16 +14,16 @@ export const faq: [question: string, answer: string, link?: {label: string; href
   ['¿Qué incluye?', 'Diseño del menú, planificación, compra de materia prima, producción, ejecución gastronómica y limpieza del espacio de trabajo. Mozos, vajilla, equipamiento, bebidas y traslado se cotizan aparte, según lo que necesite el evento.'],
   ['¿En qué zonas trabajan?', 'En CABA, Gran Buenos Aires y cualquier parte del país, con coordinación previa. El traslado se cotiza según la ubicación.'],
   ['¿Cómo reservo la fecha?', 'Respondemos dentro de las 24 horas hábiles. La fecha se confirma con una seña del 50%, según las políticas de cancelación de ZETA.', {label: 'VER TÉRMINOS Y CONDICIONES', href: '/terminos'}],
-  ['¿Con cuánta anticipación hay que reservar?', 'Cuanto antes, mejor, sobre todo para fines de semana y diciembre. Si la fecha está cerca, consultanos igual.'],
-  ['¿Hay un mínimo de personas?', 'Hicimos desde una cena para 5 hasta un evento para 150. Contanos cuántos son y vemos cómo encararlo.'],
+  ['¿Con cuánta anticipación hay que reservar?', 'Cuanto antes nos escribas, mejor, pero consultanos igual por fechas cercanas.'],
+  ['¿Hay un mínimo de personas?', 'No hay un mínimo fijo. Armamos la propuesta según tu evento.'],
   ['¿Se puede adaptar el menú?', 'El menú se conversa antes. Avisanos si hay alergias, restricciones o gente que no come algo, así te decimos qué se puede hacer.'],
-  ['¿Qué hace falta tener en el lugar?', 'Depende del formato. Antes de confirmar vemos juntos la cocina o la parrilla, la vajilla, el espacio y qué habría que llevar.'],
+  ['¿Qué hace falta tener en el lugar?', 'Nos adaptamos a cada espacio. Lo vemos con vos antes de cotizar.'],
 ]
 
 export const servicePages: ServicePage[] = [
   {
     slug: 'cenas-privadas',
-    nav: 'CENAS PRIVADAS',
+    nav: 'Cenas privadas',
     title: 'CENAS PRIVADAS',
     seoTitle: 'Cenas privadas con chef a domicilio en Buenos Aires — ZETA',
     description: 'Chef a domicilio para cenas privadas en Buenos Aires. Menú pensado para tu mesa, tu espacio y tu gente, por Damián Lezcano.',
@@ -37,7 +37,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'asados-para-eventos',
-    nav: 'ASADOS PARA EVENTOS',
+    nav: 'Asados para eventos',
     title: 'ASADOS PARA EVENTOS',
     seoTitle: 'Asados y parrillero para eventos en Buenos Aires — ZETA',
     description: 'Asados y servicio de parrillero para eventos, cumpleaños y fiestas en Buenos Aires. Brasas, achuras, carne y servicio por ZETA.',
@@ -51,7 +51,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'chef-para-cumpleanos',
-    nav: 'CUMPLEAÑOS',
+    nav: 'Cumpleaños',
     title: 'CHEF PARA CUMPLEAÑOS',
     seoTitle: 'Chef para cumpleaños a domicilio en Buenos Aires — ZETA',
     description: 'Chef a domicilio para cumpleaños en Buenos Aires: cena sentada, asado o pizza omakase. Vos festejás, ZETA cocina.',
@@ -65,7 +65,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'eventos-de-empresa',
-    nav: 'EVENTOS DE EMPRESA',
+    nav: 'Eventos de empresa',
     title: 'EVENTOS DE EMPRESA',
     seoTitle: 'Catering para eventos de empresa en Buenos Aires — ZETA',
     description: 'Propuestas gastronómicas para eventos de empresa y de marca en Buenos Aires: asado, hamburguesas, pizza omakase o un menú a medida.',

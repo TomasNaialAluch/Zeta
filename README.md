@@ -124,10 +124,10 @@ git push
 
 | URL | Carpeta | Contenido |
 | --- | --- | --- |
-| `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), Hero, servicios y cómo contratar, "La experiencia" (videos), trabajos realizados (con la rueda del costado para saltar de uno a otro) |
+| `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), portada con las especias, servicios, formatos, cómo contratar, trabajos (con la rueda del costado), SCY |
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
-| `/contacto` | `app/contact/` | Formulario paso a paso en una tira que se desliza. Obligatorios: nombre, contacto y tipo de evento |
+| `/contacto` | `app/contact/` | Formulario en una sola pantalla: cada dato completado enciende una especia. Obligatorios: nombre y un WhatsApp o mail. La versión anterior, en tira, está guardada y apagada: [cómo prenderla](components/contact/tira/README.md) |
 | `/scy` | `app/scy/` | SCY, las viandas: unidad aparte, con WhatsApp para el menú semanal |
 | `/terminos` | `app/terms/` | Términos y condiciones de contratación |
 | `/servicios/<slug>` | `app/servicios/` | Cenas privadas, asados, eventos de empresa, cumpleaños |
@@ -143,7 +143,7 @@ Se entra con **zetalezcano@gmail.com**.
 - **Pedidos:** Nuevos, Aceptados y Rechazados, con todos los datos. "Conectar mi calendario" permite que los aceptados con fecha se pasen a Google Calendar.
 - **Calendario:** vista mensual. Naranja = falta aceptar, verde = aceptado.
 - **Eventos:** crear, editar, ordenar, subir varias fotos y elegir la principal. Publicar con "Guardar y publicar".
-- **Videos:** los de "La experiencia". MP4 hasta 200 MB, portada automática que se puede cambiar.
+- **Videos:** los de pizza y asado se ven en la página de su trabajo (`videoProject` en `content/experience.ts`). Los que se agreguen no se muestran por ahora. MP4 hasta 200 MB, portada automática que se puede cambiar.
 - **Sobre mí:** foto y textos de la página Sobre mí. Publicar con "Guardar y publicar".
 
 ---
@@ -176,11 +176,11 @@ assets-src/     Material de trabajo (no se publica)
 
 | Para cambiar | Archivo |
 | --- | --- |
-| Dominio, Instagram, WhatsApp, título | `content/site.ts` |
+| Dominio, Instagram, WhatsApp, mail que se muestra, título | `content/site.ts` |
 | Menú | `content/navigation.ts` |
 | Términos y condiciones (texto aprobado por ZETA) | `content/terms.ts` |
 | SCY | `content/scy.ts` |
-| Servicios del inicio, pasos para contratar, qué incluye y zonas | `content/services.ts` |
+| Servicios y formatos del inicio, pasos para contratar, qué incluye y zonas | `content/services.ts` |
 | Páginas de servicio y preguntas frecuentes | `content/service-pages.ts` |
 | Textos largos de cada trabajo | `content/project-texts.ts` |
 | SEO (títulos, descripciones, datos estructurados) | `lib/seo.ts` y `metadata` de cada página |
@@ -263,5 +263,5 @@ La clave nunca va al repo ni a un chat.
 ## Otros documentos
 
 - [`README-ANIMACIONES.md`](README-ANIMACIONES.md): plan de las animaciones de especias.
-- [`README-CONTACTO.md`](README-CONTACTO.md): diseño del formulario paso a paso.
+- [`README-CONTACTO.md`](README-CONTACTO.md): diseño del formulario en tira (hoy apagado).
 - [`README-SEO.md`](README-SEO.md): detalle de los cambios de SEO. Las instrucciones de merge de ese archivo ya se hicieron.

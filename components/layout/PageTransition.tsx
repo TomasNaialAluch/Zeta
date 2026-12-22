@@ -1,14 +1,15 @@
 'use client'
 import {createContext, useCallback, useContext, useEffect, useRef} from 'react'
 import {usePathname, useRouter} from 'next/navigation'
-import {navLinks} from '@/content/navigation'
+import SkipButton from '@/components/ui/SkipButton'
+import {pageOrder} from '@/content/navigation'
 import {scrollToSection, scrollToTop, sectionTop} from '@/lib/scrollToTop'
 import {jumpTo} from '@/lib/smoothScroll'
 
 /**
  * Transición entre páginas con efecto "hoja de revista":
  *  1. Una hoja de papel entra desde la derecha y tapa la página actual; sobre la hoja corre el
- *     video del spinner (ZETA con especias), un mínimo de MIN_SHOW_MS para que se aprecie.
+ *     video del spinner (ZETA con especias), entero, en SHOW_MS. Se puede saltear con "Omitir".
  *  2. Mientras está tapada, se cambia de ruta.
  *  3. La hoja se da vuelta sobre su lomo (izquierda) y revela la página nueva.
  */
@@ -17,7 +18,8 @@ const COVER_MS = 450
 const TURN_MS = 650
 const MAX_WAIT_MS = 4000 // por si la página nueva tarda en compilar
 // El video del spinner (ZETA con especias) se ve mientras la hoja tapa la página.
-// MIN_SHOW_MS = lo mínimo que se muestra, aunque la página nueva cargue al instante, para apreciarlo.
+// SHOW_MS = cuánto se muestra, aunque la página nueva cargue al instante. Los videos duran 7,2 a 8 s:
+// cada uno se acelera lo justo para verse entero en ese tiempo.
 // Hay varias animaciones; en cada cambio de página se usa una al azar (nunca la misma dos veces seguidas).
 // 1-4: hechas en After Effects. ia-*: generadas con Adobe Firefly (Veo 3.1) con la tipografía de ZETA.
 // Se baja solo la próxima en segundo plano (1,4 a 9 MB cada una), no todas juntas.
@@ -29,18 +31,17 @@ const SPINNERS = [
   '/animaciones/zeta-ia-4-sal.mp4',
   '/animaciones/zeta-ia-5-azucar.mp4',
 ]
-const MIN_SHOW_MS = 1400
-const SPINNER_RATE = 4 // los videos duran 7,2 a 8 s; a 4x se ve buena parte en el mínimo. Si cambiás uno, ajustá el otro
+const SHOW_MS = 5000
+const fitSpeed = (el: HTMLVideoElement) => {
+  el.playbackRate = ((el.duration || 8) * 1000) / SHOW_MS
+}
 const EASE_COVER = 'cubic-bezier(.77,0,.18,1)'
 const EASE_TURN = 'cubic-bezier(.65,0,.25,1)'
 
-// Orden de las páginas, como en un índice de revista: Inicio, Trabajos, Sobre mí, Contacto.
-const PAGE_ORDER = ['/', ...navLinks.map((link) => link.href.split('#')[0]).filter((path) => path !== '/')]
-
 /** Posición de una ruta en la "revista". Un proyecto cuenta justo después de /work. */
 function pageRank(path: string): number {
-  const section = PAGE_ORDER.findIndex((p) => (p === '/' ? path === '/' : path === p || path.startsWith(`${p}/`)))
-  const isDetail = path !== PAGE_ORDER[section] && section > 0
+  const section = pageOrder.findIndex((p) => (p === '/' ? path === '/' : path === p || path.startsWith(`${p}/`)))
+  const isDetail = path !== pageOrder[section] && section > 0
   return section + (isDetail ? 0.5 : 0)
 }
 
@@ -62,7 +63,7 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
   const video = useRef<HTMLVideoElement>(null)
   const spinnerIdx = useRef(-1) // cuál se mostró/precargó última vez
   const shownAt = useRef(0)
-  const skipRequested = useRef(false) // el usuario pidió saltar la espera mínima
+  const skipRequested = useRef(false) // el usuario pidió omitir el video
   const skipNow = useRef<(() => void) | null>(null)
 
   const busy = useRef(false)
@@ -94,7 +95,7 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
     preloadNext()
   }, [preloadNext])
 
-  // Clic, toque o Escape/Enter/Espacio sobre la pantalla de carga: acorta la espera mínima.
+  // "Omitir", o clic, toque o Escape/Enter/Espacio en cualquier parte: pasa directo a la página.
   // Se ignora mientras la hoja todavía está entrando, para no saltear con el mismo clic que navegó.
   const requestSkip = useCallback(() => {
     if (!busy.current || performance.now() - shownAt.current < COVER_MS) return
@@ -165,7 +166,7 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
       skipNow.current = null
       if (videoEl) {
         videoEl.currentTime = 0
-        videoEl.playbackRate = SPINNER_RATE
+        fitSpeed(videoEl)
         // Algunas animaciones (remolino y polvo) traen sonido. Si el navegador no deja sonar, va sin audio.
         videoEl.muted = false
         videoEl.volume = 0.7
@@ -192,9 +193,12 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
       })
       router.push(href)
       await loaded
-      // Tiempo mínimo para que se aprecie el video, aunque la página ya esté lista.
-      const remaining = MIN_SHOW_MS - (performance.now() - shownAt.current)
-      if (remaining > 0 && !skipRequested.current) {
+      // El video se ve entero, aunque la página ya esté lista, salvo que se omita.
+      const remaining = SHOW_MS - (performance.now() - shownAt.current)
+      // Primera vez en el inicio: la intro ya está encima, así que este video se corta para que no suenen los dos.
+      const introPlaying = document.documentElement.dataset.intro === 'playing'
+      if (introPlaying) videoEl?.pause()
+      if (remaining > 0 && !skipRequested.current && !introPlaying) {
         await new Promise<void>((resolve) => {
           skipNow.current = resolve
           setTimeout(resolve, remaining)
@@ -218,7 +222,7 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
       {/* Escenario 3D: la hoja vive acá, por encima de todo (incluido el header). */}
       <div
         ref={stage}
-        aria-hidden
+        data-page-leaf
         onPointerDown={requestSkip}
         className="fixed inset-0 z-[100] overflow-hidden pointer-events-none"
         style={{perspective: '1800px', visibility: 'hidden'}}
@@ -234,16 +238,19 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
         >
           <video
             ref={video}
+            aria-hidden
             playsInline
             loop
             preload="none"
             tabIndex={-1}
+            onLoadedMetadata={(e) => fitSpeed(e.currentTarget)}
             className="absolute left-0 top-1/2 w-full -translate-y-1/2 aspect-video object-cover pointer-events-none select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] landscape:inset-0 landscape:top-0 landscape:h-full landscape:translate-y-0 landscape:aspect-auto landscape:[mask-image:none] landscape:[-webkit-mask-image:none]"
           />
+          <SkipButton onClick={requestSkip} className="landscape:top-auto landscape:bottom-8 landscape:translate-y-0" />
           {/* Sombra de pliegue que se oscurece mientras la hoja se levanta. */}
           <div
             ref={shade}
-            className="absolute inset-0"
+            className="pointer-events-none absolute inset-0"
             style={{background: 'linear-gradient(to right, rgba(0,0,0,0) 30%, rgba(0,0,0,.4))', opacity: 0}}
           />
         </div>

@@ -2,35 +2,37 @@ import NavLink from '@/components/layout/NavLink'
 import WhatsAppLink from '@/components/ui/WhatsAppLink'
 import SpiceCollage from '@/components/home/SpiceCollage'
 
+/**
+ * Portada: qué hace ZETA y cómo pedirlo. Los textos con `data-hero-line` son los que pintan las
+ * bolitas de color (ver SpiceCollage). Los tamaños se miden también contra el alto, para que en
+ * notebooks bajas el título no se suba al encabezado.
+ */
 export default function Hero() {
   return (
-    <section className="relative h-[100svh] bg-ink text-paper flex flex-col justify-end px-5 md:px-10 pb-8">
+    <section className="relative flex h-[100svh] min-h-[600px] flex-col justify-end bg-ink px-5 pb-[26px] text-paper md:px-14 md:pb-[clamp(20px,5svh,48px)]">
       <SpiceCollage />
-      <h1 className="relative">
-        {/* También se mide contra el alto: en notebooks bajas no tiene que subirse al encabezado. */}
-        <span data-hero-line="0" className="h-xl block" style={{fontSize: 'clamp(3.5rem, min(14vw, 19svh), 12rem)'}}>ZETA</span>
-        <span className="relative font-serif text-[clamp(1.75rem,min(5vw,7svh),3.75rem)] leading-[.95] block mt-3">
-          <span data-hero-line="1" className="block">PRODUCTO.</span>
-          <span data-hero-line="2" className="block">OFICIO.</span>
-          <span data-hero-line="3" className="block">HOSPITALIDAD.</span>
+      <p className="relative self-start">
+        <span data-hero-line="0" className="t-serif inline-block !leading-[.8] text-oro text-[clamp(72px,min(29vw,13.5svh),176px)] md:text-[clamp(96px,min(12.2vw,19.5svh),176px)]">
+          ZETA
         </span>
-      </h1>
-      <p className="relative font-serif text-2xl md:text-[clamp(1.5rem,4.5svh,2.25rem)] leading-tight mt-4 md:mt-[2.5svh] max-w-3xl">
-        Chef privado en Buenos Aires. Eventos privados, catering a medida y experiencias gastronómicas a domicilio.
       </p>
-      <p className="relative font-serif italic text-xl mt-2">Cocinamos para que algo suceda.</p>
-      <div className="relative flex flex-wrap gap-3 mt-6">
-        <NavLink href="/contacto" className="meta inline-flex h-12 items-center px-6 bg-paper text-ink hover:opacity-80 transition-opacity">
-          PEDIR COTIZACIÓN
+      <h1 className="t-serif relative mt-[2.4svh] max-w-[900px] text-[clamp(34px,min(11.8vw,5.6svh),46px)] md:mt-[3.6svh] md:text-[clamp(40px,min(5.14vw,8.2svh),74px)]">
+        Chef privado para cenas y eventos en Buenos Aires.
+      </h1>
+      <p className="relative mb-5 mt-3.5 max-w-[660px] text-[clamp(16px,2.2svh,18px)] leading-[1.45] md:mb-[3svh] md:mt-[2.2svh] md:text-[clamp(17px,2.4svh,21px)]">
+        Diseñamos el menú, hacemos las compras, cocinamos donde sea tu evento y dejamos limpio el espacio de trabajo.
+      </p>
+      <div className="relative flex gap-3.5 md:self-start">
+        <NavLink href="/contacto" className="btn btn-p flex-1 !px-2.5 md:flex-none md:!px-[26px]">
+          Pedir cotización
         </NavLink>
-        <WhatsAppLink className="meta inline-flex h-12 items-center px-6 border border-paper hover:bg-paper hover:text-ink transition-colors" />
-        <NavLink href="/#servicios" className="meta inline-flex h-12 items-center px-6 border border-paper hover:bg-paper hover:text-ink transition-colors">
-          VER SERVICIOS
-        </NavLink>
+        <WhatsAppLink className="btn flex-1 !px-2.5 md:flex-none md:!px-[26px]">WhatsApp</WhatsAppLink>
       </div>
-      <div className="relative meta mt-6 flex flex-col md:flex-row md:justify-between gap-1">
-        <span>CABA Y GRAN BUENOS AIRES</span>
-        <span>TODO EL PAÍS, CON COORDINACIÓN PREVIA</span>
+      <div className="pointer-events-none relative mt-5 flex flex-col-reverse gap-2.5 md:mt-[3.7svh] md:flex-row md:items-end md:justify-between">
+        <p className="font-serif text-2xl italic leading-none">
+          <span data-hero-line="1">Producto.</span> <span data-hero-line="2">Oficio.</span> <span data-hero-line="3">Hospitalidad.</span>
+        </p>
+        <span>Respondemos dentro de las 24 horas hábiles</span>
       </div>
     </section>
   )
