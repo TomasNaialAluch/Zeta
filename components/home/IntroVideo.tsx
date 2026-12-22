@@ -1,6 +1,7 @@
 'use client'
 
 import {useCallback, useEffect, useRef, useState} from 'react'
+import SkipButton from '@/components/ui/SkipButton'
 
 /**
  * Intro de la home: un video de 15 s (chef en primera persona, especias, sartén, muñeco y ZETA
@@ -146,17 +147,11 @@ export default function IntroVideo() {
       >
         {sound ? 'Silenciar' : 'Activar sonido'}
       </button>
-      <button
+      <SkipButton
         ref={skip}
-        type="button"
         onClick={finish}
-        // En vertical el video es una franja: el botón va debajo, en lo blanco, sin taparlo.
-        className={`meta absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-14 px-9 rounded-full border border-white/50 bg-black/45 text-white backdrop-blur-sm hover:bg-black/60 focus-visible:bg-black/60 transition-[top,background-color] duration-500 portrait:top-[calc(50%+28.125vw+56px)] portrait:bg-ink ${
-          logo ? 'landscape:top-[calc(50%+min(13vw,23svh)+44px)]' : 'landscape:top-[calc(50%+min(8vw,14svh))]'
-        }`}
-      >
-        OMITIR →
-      </button>
+        className={logo ? 'landscape:top-[calc(50%+min(13vw,23svh)+44px)]' : 'landscape:top-[calc(50%+min(8vw,14svh))]'}
+      />
     </div>
   )
 }
