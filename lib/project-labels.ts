@@ -30,5 +30,5 @@ export function projectFacts(p: Project) {
     {label: 'Invitados', value: guestsText(p.guests).replace(/\s*invitados?$/, '')},
     {label: 'Lugar', value: words(p.place)},
     {label: 'Fecha', value: sentence(p.date)},
-  ].filter((f) => f.value)
+  ].filter((f) => f.value && f.value.toLowerCase() !== p.title.trim().toLowerCase())
 }

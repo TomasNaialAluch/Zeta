@@ -35,6 +35,8 @@ export default async function ProjectPage({params}: Params) {
   const facts = projectFacts(project)
   // "Parrilla." repite el formato que ya está en la ficha.
   const motto = project.lines.filter((l) => !facts.some((f) => f.value.toLowerCase() === l.replace(/\.$/, '').toLowerCase())).join(' ')
+  // El título se achica hasta que entre su palabra más larga, para que no se corte al medio.
+  const longestWord = Math.max(...project.title.split(/\s+/).map((w) => w.length))
   const video = videos.find((v) => videoProject[v.src] === project.slug)
   // Arriba va el primer párrafo; el resto, abajo de las fotos.
   const [lead, ...more] = [...paragraphs(project.context || projectTexts[project.slug]), ...(project.context ? [] : paragraphs(projectMore[project.slug]))]
@@ -51,7 +53,12 @@ export default async function ProjectPage({params}: Params) {
           )}
         </div>
         <div className="px-5 pb-6 pt-[22px] md:px-14 md:pb-14 md:pt-[104px]">
-          <h1 className="t-serif break-words text-[clamp(52px,17vw,82px)] uppercase !leading-[.86] text-oro md:text-[clamp(56px,7vw,128px)]">{project.title}</h1>
+          <h1
+            style={{'--letras': longestWord} as React.CSSProperties}
+            className="t-serif text-[min(82px,17vw,calc((100vw-40px)/var(--letras)/.54))] uppercase !leading-[.86] text-oro md:text-[min(128px,7vw,calc((50vw-128px)/var(--letras)/.54))]"
+          >
+            {project.title}
+          </h1>
           <dl className="mb-3.5 mt-3.5 flex flex-wrap gap-x-6 gap-y-3 md:mb-[22px] md:mt-[26px] md:gap-x-11">
             {facts.map(({label, value}) => (
               <div key={label} className="flex flex-col-reverse justify-end">
