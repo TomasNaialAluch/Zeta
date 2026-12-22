@@ -18,7 +18,7 @@ type Props = {
 export default function ExperienceVideo({video, index, playing, onSelect, onVideoPlay, onVideoPause}: Props) {
   return (
     <div>
-      <div className="relative aspect-[9/16] bg-ink overflow-hidden">
+      <div className="relative aspect-[9/16] bg-coal overflow-hidden">
         {playing ? (
           <video
             className="absolute inset-0 w-full h-full object-contain"
@@ -55,11 +55,10 @@ export default function ExperienceVideo({video, index, playing, onSelect, onVide
           </button>
         )}
       </div>
-      <div className="flex justify-between gap-4 pt-3 meta">
-        <span>{video.title}</span>
-        <span>{video.type}</span>
+      <div className="flex justify-between gap-4 pt-3 text-base">
+        <span className="font-serif text-2xl leading-none">{video.title}</span>
       </div>
-      <p className="font-serif text-xl md:text-2xl pt-2">{video.note}</p>
+      <p className="pt-1 text-soft">{video.note}</p>
     </div>
   )
 }

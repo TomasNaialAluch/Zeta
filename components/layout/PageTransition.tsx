@@ -1,7 +1,7 @@
 'use client'
 import {createContext, useCallback, useContext, useEffect, useRef} from 'react'
 import {usePathname, useRouter} from 'next/navigation'
-import {navLinks} from '@/content/navigation'
+import {pageOrder} from '@/content/navigation'
 import {scrollToSection, scrollToTop, sectionTop} from '@/lib/scrollToTop'
 import {jumpTo} from '@/lib/smoothScroll'
 
@@ -34,13 +34,10 @@ const SPINNER_RATE = 4 // los videos duran 7,2 a 8 s; a 4x se ve buena parte en 
 const EASE_COVER = 'cubic-bezier(.77,0,.18,1)'
 const EASE_TURN = 'cubic-bezier(.65,0,.25,1)'
 
-// Orden de las páginas, como en un índice de revista: Inicio, Trabajos, Sobre mí, Contacto.
-const PAGE_ORDER = ['/', ...navLinks.map((link) => link.href.split('#')[0]).filter((path) => path !== '/')]
-
 /** Posición de una ruta en la "revista". Un proyecto cuenta justo después de /work. */
 function pageRank(path: string): number {
-  const section = PAGE_ORDER.findIndex((p) => (p === '/' ? path === '/' : path === p || path.startsWith(`${p}/`)))
-  const isDetail = path !== PAGE_ORDER[section] && section > 0
+  const section = pageOrder.findIndex((p) => (p === '/' ? path === '/' : path === p || path.startsWith(`${p}/`)))
+  const isDetail = path !== pageOrder[section] && section > 0
   return section + (isDetail ? 0.5 : 0)
 }
 
@@ -219,6 +216,7 @@ export default function PageTransition({children}: {children: React.ReactNode}) 
       <div
         ref={stage}
         aria-hidden
+        data-page-leaf
         onPointerDown={requestSkip}
         className="fixed inset-0 z-[100] overflow-hidden pointer-events-none"
         style={{perspective: '1800px', visibility: 'hidden'}}

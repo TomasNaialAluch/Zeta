@@ -5,3 +5,9 @@ export const experienceVideos: ExperienceVideo[] = [
   {src: '/experience/pizza.mp4', poster: '/experience/pizza-poster.jpg', title: 'PIZZA OMAKASE', type: 'EVENTO', note: 'Un día de evento: la masa, el horno y el servicio.'},
   {src: '/experience/asado.mp4', poster: '/experience/asado-poster.jpg', title: 'ASADO', type: 'EVENTO — PARRILLA', note: 'Un día de evento: el fuego, la parrilla y la mesa.'},
 ]
+
+/** A qué trabajo corresponde cada video, para el botón "Ver el video" de su página. */
+export const videoProject: Record<string, string> = {
+  '/experience/pizza.mp4': 'pizza-omakase',
+  '/experience/asado.mp4': 'rock-n-roll',
+}

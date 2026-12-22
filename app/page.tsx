@@ -3,6 +3,8 @@ import Hero from '@/components/home/Hero'
 import SelectedWork from '@/components/home/SelectedWork'
 import Experience from '@/components/home/Experience'
 import Services from '@/components/home/Services'
+import Formats from '@/components/home/Formats'
+import Hiring from '@/components/home/Hiring'
 import Scy from '@/components/home/Scy'
 import ContactCta from '@/components/home/ContactCta'
 import {getProjects} from '@/lib/projects-store'
@@ -20,12 +22,14 @@ export const dynamic = 'force-dynamic'
 export default async function HomePage() {
   const [projects, videos] = await Promise.all([getProjects(), getVideos()])
   return (
-    <main>
+    <main className="on-dark bg-ink text-paper">
       <IntroVideo />
       <Hero />
       <Services />
-      <Experience videos={videos} />
+      <Formats />
+      <Hiring />
       <SelectedWork projects={projects} />
+      <Experience videos={videos} />
       <Scy />
       <ContactCta />
     </main>

@@ -1,5 +1,7 @@
 'use client'
 import {useEffect, useState} from 'react'
+import {usePathname} from 'next/navigation'
+import {isDarkPage} from '@/content/navigation'
 
 const SCROLL_THRESHOLD_PX = 40
 const DARK_LUMINANCE_LIMIT = 110
@@ -16,6 +18,7 @@ function luminance([r, g, b]: number[]) {
 function isDarkBelow(headerHeight: number): boolean {
   const elements = document.elementsFromPoint(window.innerWidth / 2, headerHeight + 2)
   for (const element of elements) {
+    if (element.closest('[data-page-leaf], [data-overlay], dialog, header')) continue // lo que tapa la página (la hoja al navegar, un video abierto) no cuenta
     let node: Element | null = element
     while (node && node !== document.documentElement) {
       const channels = getComputedStyle(node).backgroundColor.match(/[\d.]+/g)?.map(Number)
@@ -35,7 +38,8 @@ function isDarkBelow(headerHeight: number): boolean {
  */
 export function useScrollState() {
   const [scrolled, setScrolled] = useState(false)
-  const [overDark, setOverDark] = useState(false)
+  const pathname = usePathname()
+  const [overDark, setOverDark] = useState(isDarkPage(pathname)) // valor de arranque, hasta poder mirar la página
 
   useEffect(() => {
     const update = () => {
@@ -50,7 +54,7 @@ export function useScrollState() {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
-  }, [])
+  }, [pathname])
 
   return {scrolled, overDark}
 }

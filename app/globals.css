@@ -2,6 +2,12 @@
 body{background:#F4F1EB;color:#0E0E0E;-webkit-font-smoothing:antialiased}
 .meta{font-family:var(--sans);font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.6}
 .h-xl{font-family:var(--serif);line-height:.9;letter-spacing:-.02em;font-size:clamp(3.5rem,14vw,12rem)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;border:1.5px solid #F4F1EB;color:#F4F1EB;transition:background-color .2s,color .2s,opacity .2s}
+.btn:hover{background:#F4F1EB;color:#0E0E0E}
+.btn-p{background:#F4F1EB;color:#0E0E0E}
+.btn-p:hover{opacity:.82}
+.t-serif{font-family:var(--serif);line-height:.98;letter-spacing:-.012em}
+.on-dark :focus-visible{outline:2px solid hsl(43 90% 63%);outline-offset:3px}
 .rv{opacity:0;transform:translateY(28px)}
 @keyframes dial-pick{0%{letter-spacing:0}40%{letter-spacing:.06em}100%{letter-spacing:0}}
 .dial-picked{animation:dial-pick .45s ease-out}
@@ -12,8 +18,8 @@ input,select,textarea{background:transparent;border-bottom:1px solid #0E0E0E;pad
 /* ── Collage de especias del Hero (lomos de libros) ── */
 .spice-tilt{position:absolute;left:-15%;bottom:-12%;width:130%;height:118%;display:flex;align-items:flex-end;gap:6px;transform:rotate(-9deg);transform-origin:50% 100%}
 .spice-spine{pointer-events:auto;position:relative;flex:1;overflow:hidden;background:#111;opacity:0;transform:translateY(60px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform,opacity;contain:paint}
-.spice-tilt.is-on .spice-spine{opacity:.85;transform:translateY(0)}
-.spice-tilt.is-on .spice-spine.is-dim{opacity:.5}
+.spice-tilt.is-on .spice-spine{opacity:1;transform:translateY(0)}
+.spice-tilt.is-on .spice-spine.is-dim{opacity:.72}
 .spice-tilt.is-on .spice-spine.is-lit{opacity:1;transform:translateY(-26px) scale(1.55,1.05);z-index:2;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),inset 0 0 40px rgba(255,255,255,.35);transition-delay:0ms!important}
 .spice-spine::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,transparent 55%,rgba(255,255,255,.12) 100%);transition:opacity .5s ease}
 .spice-spine.is-lit::after{opacity:1}
@@ -28,7 +34,37 @@ input,select,textarea{background:transparent;border-bottom:1px solid #0E0E0E;pad
 @media (max-width:768px){.spice-tilt{gap:3px;transform:rotate(-7deg)}}
 @media (prefers-reduced-motion:reduce){.spice-img,.spice-sheen{transition:none!important;animation:none!important}.spice-spine::after{transition:none!important}.spice-spine{transform:none!important;transition-property:opacity!important;transition-duration:1s!important}}
 
-/* ── Formulario de contacto por pasos ── */
+/* La tira del video: una especia más, más ancha y con borde claro. .spice-slot repite la estantería, vacía, para ubicar el botón encima del velo. */
+.spice-video{position:relative;flex:2.9;height:75%;z-index:2;opacity:0;transform:translateY(60px);box-shadow:0 0 0 3px #F4F1EB;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.spice-tilt.is-on .spice-video{opacity:1;transform:none}
+.spice-slot{pointer-events:none}
+.spice-slot>span{flex:1}
+@media (max-width:767px){.spice-video{flex:4.6;height:88%}}
+/* Ocasiones: paneles inclinados en compu, cortes en diagonal en celular */
+.pan{display:flex;gap:10px;height:clamp(560px,47vw,720px);overflow:hidden}
+.pan>*{flex:1;position:relative;overflow:hidden;transform:skewX(-7deg)}
+.pan>:first-child{margin-left:-60px}.pan>:last-child{margin-right:-60px}
+.pan-in{position:absolute;inset:0 -50px;transform:skewX(7deg)}
+.pan-in::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#0E0E0E 12%,#0E0E0Ede 46%,#0E0E0E00 80%)}
+.pan-tx{position:absolute;z-index:2;bottom:40px;left:84px;right:70px}
+.pan>:first-child .pan-tx{left:166px;right:60px}.pan>:last-child .pan-tx{left:44px;right:116px}
+@media (max-width:767px){
+.pan{display:block;height:auto}
+.pan>*{transform:none;height:430px;margin:0 0 -26px!important;clip-path:polygon(0 34px,100% 0,100% calc(100% - 34px),0 100%)}
+.pan>:last-child{margin-bottom:0!important}
+.pan-in{transform:none;inset:0}
+.pan-in::after{background:linear-gradient(to top,#0E0E0E 14%,#0E0E0Ee6 52%,#0E0E0E00 84%)}
+.pan .pan-tx{left:20px!important;right:20px!important;bottom:54px}
+}
+
+/* ── Formulario de cotización en una pantalla ── */
+.q-in{font-family:var(--serif);font-size:clamp(25px,2.2vw,31px);line-height:1.2;color:#F4F1EB;border-bottom:2px solid #F4F1EB;padding:4px 0 8px}
+.q-in::placeholder{color:#A9A49B;opacity:1}
+.q-in:focus{border-color:hsl(43 90% 63%)}
+.q-spice{filter:grayscale(1) brightness(.33);transition:filter .8s ease}
+.q-spice.is-lit{filter:none}
+
+/* ── Formulario de contacto por pasos (la tira, apagada: ver components/contact/tira/README.md) ── */
 @keyframes wiz-fwd{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 .wiz-in-fwd{animation:wiz-fwd .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes diner-pop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}

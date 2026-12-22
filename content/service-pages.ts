@@ -23,7 +23,7 @@ export const faq: [question: string, answer: string, link?: {label: string; href
 export const servicePages: ServicePage[] = [
   {
     slug: 'cenas-privadas',
-    nav: 'CENAS PRIVADAS',
+    nav: 'Cenas privadas',
     title: 'CENAS PRIVADAS',
     seoTitle: 'Cenas privadas con chef a domicilio en Buenos Aires — ZETA',
     description: 'Chef a domicilio para cenas privadas en Buenos Aires. Menú pensado para tu mesa, tu espacio y tu gente, por Damián Lezcano.',
@@ -37,7 +37,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'asados-para-eventos',
-    nav: 'ASADOS PARA EVENTOS',
+    nav: 'Asados para eventos',
     title: 'ASADOS PARA EVENTOS',
     seoTitle: 'Asados y parrillero para eventos en Buenos Aires — ZETA',
     description: 'Asados y servicio de parrillero para eventos, cumpleaños y fiestas en Buenos Aires. Brasas, achuras, carne y servicio por ZETA.',
@@ -51,7 +51,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'chef-para-cumpleanos',
-    nav: 'CUMPLEAÑOS',
+    nav: 'Cumpleaños',
     title: 'CHEF PARA CUMPLEAÑOS',
     seoTitle: 'Chef para cumpleaños a domicilio en Buenos Aires — ZETA',
     description: 'Chef a domicilio para cumpleaños en Buenos Aires: cena sentada, asado o pizza omakase. Vos festejás, ZETA cocina.',
@@ -65,7 +65,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'eventos-de-empresa',
-    nav: 'EVENTOS DE EMPRESA',
+    nav: 'Eventos de empresa',
     title: 'EVENTOS DE EMPRESA',
     seoTitle: 'Catering para eventos de empresa en Buenos Aires — ZETA',
     description: 'Propuestas gastronómicas para eventos de empresa y de marca en Buenos Aires: asado, hamburguesas, pizza omakase o un menú a medida.',

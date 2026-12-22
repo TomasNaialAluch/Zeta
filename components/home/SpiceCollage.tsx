@@ -1,31 +1,13 @@
 'use client'
 
-import {useEffect, useRef, useState} from 'react'
+import {Fragment, useEffect, useRef, useState} from 'react'
+import {openIntro} from '@/components/home/IntroVideo'
+import {HEIGHTS, SPICES} from '@/content/spices'
 
-/** Orden de arcoíris: rojos → rosa → naranjas → amarillos → verdes → marrones y negros. */
-const SPICES = [
-  'aji-rojo-fresco',
-  'aji-rojo-abundancia',
-  'aji-seco-rojo',
-  'aji-seco-pila',
-  'morron-rojo',
-  'paprika-polvo',
-  'pimienta-rosa',
-  'morron-amarillo-naranja',
-  'azafran-hebras',
-  'curcuma-polvo',
-  'morron-amarillo-apilado',
-  'oregano-hojas',
-  'morron-verde',
-  'pimientas-roja-blanca-negra',
-  'pimientas-mixtas',
-  'canela-en-rama',
-  'anis-estrella',
-  'pimienta-negra-granos',
-]
-
-/** Alturas fijas (en %) para que parezcan lomos de libros de distinto tamaño. */
-const HEIGHTS = [82, 96, 74, 100, 88, 92, 70, 98, 84, 94, 76, 100, 86, 72, 96, 80, 90, 78]
+// El video ocupa el lugar de un lomo: uno en compu y otro en celular, donde entran menos.
+const VIDEO_AT = {desktop: 14, mobile: 9}
+const videoSlot = (i: number) => (i === VIDEO_AT.desktop ? 'hidden md:block' : i === VIDEO_AT.mobile ? 'md:hidden' : '')
+const hiddenFor = (i: number) => (i === VIDEO_AT.desktop ? 'md:hidden' : i === VIDEO_AT.mobile ? 'hidden md:block' : '')
 
 const START_MS = 150 // negro puro antes de empezar
 const STAGGER_MS = 50 // retraso entre lomo y lomo
@@ -41,6 +23,7 @@ const IDLE_MS = 1800 // sin mover el mouse, el brillo se pasea solo cada tanto
  * Fondo del Hero: negro al principio. Al apoyar el mouse (o tocar) aparecen lomos de
  * especias como en una estantería, inclinados, y se quedan. El brillo de cristal
  * sigue al mouse; si el mouse está quieto, se pasea solo por los lomos al azar.
+ * Una de las tiras es el video de presentación: al tocarla se abre a pantalla completa.
  */
 export default function SpiceCollage() {
   const root = useRef<HTMLDivElement>(null)
@@ -52,28 +35,14 @@ export default function SpiceCollage() {
   const nextLine = useRef(0) // a cuál de los 4 textos le toca el próximo color
 
   // Entrada: negro al cargar y, enseguida, los lomos aparecen de izquierda a derecha y quedan.
-  // Si la intro en video está en pantalla, se espera a que termine (evento `zeta:intro-done`).
+  // Con "reducir movimiento" la entrada sigue, pero solo como fundido (ver globals.css).
   useEffect(() => {
-    let t1 = 0
-    let t2 = 0
-    const start = () => {
-      window.clearTimeout(t1)
-      window.removeEventListener('zeta:intro-done', start)
-      // Con "reducir movimiento" la entrada sigue, pero solo como fundido (ver globals.css).
-      t1 = window.setTimeout(() => {
-        lastMove.current = Date.now() + ENTRY_MS // el brillo solitario espera a que termine la entrada
-        setRevealed(true)
-      }, START_MS)
-      t2 = window.setTimeout(() => setEntered(true), START_MS + ENTRY_MS)
-    }
-    if (document.documentElement.dataset.intro === 'playing') {
-      window.addEventListener('zeta:intro-done', start, {once: true})
-      t1 = window.setTimeout(start, 30000) // tope de seguridad: nunca quedar en negro esperando
-    } else {
-      start()
-    }
+    const t1 = window.setTimeout(() => {
+      lastMove.current = Date.now() + ENTRY_MS // el brillo solitario espera a que termine la entrada
+      setRevealed(true)
+    }, START_MS)
+    const t2 = window.setTimeout(() => setEntered(true), START_MS + ENTRY_MS)
     return () => {
-      window.removeEventListener('zeta:intro-done', start)
       window.clearTimeout(t1)
       window.clearTimeout(t2)
     }
@@ -177,32 +146,62 @@ export default function SpiceCollage() {
   }, [revealed])
 
   return (
-    <div ref={root} aria-hidden className="spice-shelf absolute inset-0 overflow-hidden pointer-events-none">
-      <div className={`spice-tilt ${revealed ? 'is-on' : ''}`}>
-        {SPICES.map((name, i) => (
-          <div
-            key={name}
-            data-spine={i}
-            className={`spice-spine ${lit === i ? 'is-lit' : ''} ${lit !== null && lit !== i ? 'is-dim' : ''} ${blink === i ? 'is-blink' : ''}`}
-            style={{height: `${HEIGHTS[i]}%`, transitionDelay: revealed && !entered ? `${i * STAGGER_MS}ms` : '0ms'}}
-          >
-            {revealed && (
-              // Tiras ya recortadas y comprimidas (public/especias/lomos): livianas, sin pasar por el optimizador.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={`/especias/lomos/${name}.webp`}
-                alt=""
-                decoding="async"
-                draggable={false}
-                className="spice-img absolute inset-0 h-full w-full object-cover"
-              />
-            )}
-            <span className="spice-sheen" />
-          </div>
-        ))}
+    <div ref={root} className="spice-shelf absolute inset-0 overflow-clip pointer-events-none">
+      <div aria-hidden className={`spice-tilt ${revealed ? 'is-on' : ''}`}>
+        {SPICES.map((name, i) => {
+          const delay = revealed && !entered ? `${i * STAGGER_MS}ms` : '0ms'
+          return (
+            <Fragment key={name}>
+              {videoSlot(i) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/intro/zeta-tira.jpg" alt="" draggable={false} className={`spice-video ${videoSlot(i)} min-w-0 object-cover`} style={{transitionDelay: delay}} />
+              )}
+              <div
+                data-spine={i}
+                className={`spice-spine ${hiddenFor(i)} ${lit === i ? 'is-lit' : ''} ${lit !== null && lit !== i ? 'is-dim' : ''} ${blink === i ? 'is-blink' : ''}`}
+                style={{height: `${HEIGHTS[i]}%`, transitionDelay: delay}}
+              >
+                {revealed && (
+                  // Tiras ya recortadas y comprimidas (public/especias/lomos): livianas, sin pasar por el optimizador.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/especias/lomos/${name}.webp`}
+                    alt=""
+                    decoding="async"
+                    draggable={false}
+                    className="spice-img absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
+                <span className="spice-sheen" />
+              </div>
+            </Fragment>
+          )
+        })}
       </div>
       {/* oscurece abajo/izquierda para que el texto del Hero se siga leyendo */}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,#0E0E0E_12%,#0E0E0Ec4_55%,#0E0E0E18_90%)] md:bg-[linear-gradient(to_top,#0E0E0E_4%,#0E0E0Eb0_45%,#0E0E0E10_85%),linear-gradient(to_right,#0E0E0Ecc,#0E0E0E00_70%)]" />
+      {/* La misma estantería, vacía, por encima del velo: ubica el botón justo sobre la tira del video. */}
+      <div className="spice-tilt spice-slot">
+        {SPICES.map((name, i) => (
+          <Fragment key={name}>
+            {videoSlot(i) && (
+              <button
+                type="button"
+                onClick={openIntro}
+                className={`spice-video !opacity-100 !transform-none !shadow-none ${videoSlot(i)} group pointer-events-auto min-w-0`}
+              >
+                <span className="absolute left-1/2 top-[9%] md:top-[13%] flex -translate-x-1/2 rotate-[7deg] md:rotate-[9deg] flex-col items-center gap-2.5 font-semibold text-paper">
+                  <span className="grid h-[68px] w-[68px] md:h-[92px] md:w-[92px] place-items-center rounded-full bg-paper text-ink shadow-[0_0_0_8px_#0E0E0E55] transition-transform duration-300 group-hover:scale-110">
+                    <svg viewBox="0 0 10 10" className="w-1/3" aria-hidden><path d="M2 0L10 5L2 10z" fill="currentColor" /></svg>
+                  </span>
+                  <span className="whitespace-nowrap bg-ink px-3 py-1 text-base md:text-[17px]">Ver video</span>
+                </span>
+              </button>
+            )}
+            <span aria-hidden className={hiddenFor(i)} />
+          </Fragment>
+        ))}
+      </div>
     </div>
   )
 }

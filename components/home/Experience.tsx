@@ -3,6 +3,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {gsap} from 'gsap'
 import {Flip} from 'gsap/Flip'
 import Reveal from '@/components/ui/Reveal'
+import SectionHead from '@/components/home/SectionHead'
 import ExperienceVideo from '@/components/home/ExperienceVideo'
 import type {ExperienceVideo as Video} from '@/content/experience'
 import {scrollToSection} from '@/lib/scrollToTop'
@@ -56,18 +57,15 @@ export default function Experience({videos}: {videos: Video[]}) {
   if (!videos.length) return null
 
   return (
-    <section id="experience" className="px-5 md:px-10 py-10 md:py-16 border-t border-g2">
-      <div className="meta flex justify-between mb-5 md:mb-8">
-        <span>LA EXPERIENCIA</span>
-        <span>({videos.length})</span>
-      </div>
+    <section id="experience">
+      <SectionHead title="La experiencia" />
       <div
         ref={grid}
-        className={
+        className={`px-5 md:px-14 ${
           expanded
-            ? 'grid grid-cols-1 gap-6 md:gap-10 md:justify-items-center'
-            : 'grid grid-cols-2 gap-3 md:gap-10 md:grid-cols-[repeat(2,20rem)] md:justify-center'
-        }
+            ? 'grid grid-cols-1 gap-6 md:gap-10 '
+            : 'grid grid-cols-2 gap-3 md:gap-10 md:grid-cols-[repeat(2,20rem)]'
+        }`}
       >
         {videos.map((video, index) => {
           const isOpen = expanded && active === index

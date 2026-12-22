@@ -3,59 +3,54 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 
 /**
- * Intro de la home: un video de 15 s (chef en primera persona, especias, sartén, muñeco y ZETA
- * formándose en el lente). Se ve una sola vez por sesión y se puede omitir desde el primer
- * segundo con un botón translúcido apenas debajo del centro, donde está la mirada. Con mouse, el video se
- * acelera a medida que el cursor se acerca al botón. Se muestra también con "reducir movimiento"
- * (Windows lo activa al apagar los efectos de animación): es parte de la identidad.
+ * Video de presentación: 15 s (chef en primera persona, especias, sartén, muñeco y ZETA formándose
+ * en el lente). Se abre a pantalla completa al tocar su tira en la portada (`openIntro`, desde
+ * SpiceCollage); antes de eso no se descarga nada. Se puede omitir con un botón translúcido apenas
+ * debajo del centro, donde está la mirada. Con mouse, el video se acelera a medida que el cursor se
+ * acerca al botón.
  *
- * El video arranca sin sonido (los navegadores bloquean el audio automático); el botón "Sonido"
- * lo activa. Al terminar o saltar se hace un fundido y se avisa al Hero (evento `zeta:intro-done`)
- * para que recién entonces aparezcan los lomos.
+ * El video arranca sin sonido; el botón "Activar sonido"
+ * lo activa. Al terminar o saltar se hace un fundido y vuelve la portada.
  */
 
-const SESSION_KEY = 'zeta-intro'
+const OPEN_EVENT = 'zeta:intro-open'
 const FADE_MS = 700
 const LOGO_AT = 10 // segundo en que se forma ZETA
 const MAX_RATE = 4 // velocidad del video con el mouse sobre "Omitir"
 const REACH = 400 // a cuántos px del botón empieza a acelerar
 
-type Stage = 'check' | 'play' | 'fade' | 'done'
+type Stage = 'closed' | 'play' | 'fade'
+
+export const openIntro = () => window.dispatchEvent(new Event(OPEN_EVENT))
 
 export default function IntroVideo() {
-  const [stage, setStage] = useState<Stage>('check')
+  const [stage, setStage] = useState<Stage>('closed')
   const [sound, setSound] = useState(false)
   const [logo, setLogo] = useState(false) // ZETA en pantalla: el botón baja para no taparlo
   const video = useRef<HTMLVideoElement>(null)
   const skip = useRef<HTMLButtonElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
 
   const finish = useCallback(() => {
     setStage(s => (s === 'play' ? 'fade' : s))
   }, [])
 
-  // Decide si la intro corresponde: una vez por sesión.
   useEffect(() => {
-    let seen = false
-    try {
-      seen = sessionStorage.getItem(SESSION_KEY) === '1'
-    } catch {}
-    // Con ahorro de datos o conexión lenta tampoco se muestra: son varios MB.
-    const conn = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection
-    const slow = conn?.saveData || ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '')
-    if (seen || slow) {
-      setStage('done')
-      return
+    const open = () => {
+      opener.current = document.activeElement as HTMLElement | null
+      setSound(false)
+      setLogo(false)
+      setStage('play')
     }
-    document.documentElement.dataset.intro = 'playing' // el Hero espera el aviso de que terminó
-    setStage('play')
-    return () => {
-      // Si se desmonta antes de terminar (por ejemplo al navegar), no dejar al Hero esperando.
-      if (document.documentElement.dataset.intro === 'playing') {
-        delete document.documentElement.dataset.intro
-        window.dispatchEvent(new Event('zeta:intro-done'))
-      }
-    }
+    window.addEventListener(OPEN_EVENT, open)
+    return () => window.removeEventListener(OPEN_EVENT, open)
   }, [])
+
+  // El foco entra al video (el botón de omitir) y al cerrar vuelve a la tira.
+  useEffect(() => {
+    if (stage === 'play') skip.current?.focus({preventScroll: true})
+    if (stage === 'closed') opener.current?.focus({preventScroll: true})
+  }, [stage])
 
   // Mientras la intro está en pantalla no se puede hacer scroll; se puede saltar con Escape.
   useEffect(() => {
@@ -63,7 +58,7 @@ export default function IntroVideo() {
     const prev = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === 'Enter') finish()
+      if (e.key === 'Escape') finish()
     }
     window.addEventListener('keydown', onKey)
     return () => {
@@ -72,17 +67,10 @@ export default function IntroVideo() {
     }
   }, [stage, finish])
 
-  // Fundido final y aviso al Hero.
+  // Fundido final.
   useEffect(() => {
     if (stage !== 'fade') return
-    const t = window.setTimeout(() => {
-      try {
-        sessionStorage.setItem(SESSION_KEY, '1') // una sola vez por sesión
-      } catch {}
-      delete document.documentElement.dataset.intro
-      window.dispatchEvent(new Event('zeta:intro-done'))
-      setStage('done')
-    }, FADE_MS)
+    const t = window.setTimeout(() => setStage('closed'), FADE_MS)
     return () => window.clearTimeout(t)
   }, [stage])
 
@@ -108,18 +96,20 @@ export default function IntroVideo() {
     setSound(next)
   }
 
-  if (stage === 'done') return null
+  if (stage === 'closed') return null
 
   return (
     <div
-      aria-label="Introducción"
+      data-overlay
+      role="dialog"
+      aria-modal="true"
+      aria-label="Video de presentación"
       onPointerMove={speedUp}
       onPointerLeave={normalSpeed}
       className="fixed inset-0 z-[300] bg-white transition-opacity ease-out"
       style={{opacity: stage === 'fade' ? 0 : 1, transitionDuration: `${FADE_MS}ms`}}
     >
-      {stage !== 'check' && (
-        <video
+      <video
           ref={video}
           autoPlay
           muted
@@ -136,7 +126,6 @@ export default function IntroVideo() {
           <source src="/intro/zeta-intro.webm" type="video/webm" />
           <source src="/intro/zeta-intro.mp4" type="video/mp4" />
         </video>
-      )}
 
       <button
         type="button"
