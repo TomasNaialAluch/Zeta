@@ -164,6 +164,7 @@ export default function DatePicker({value, onChange}: {value: string; onChange: 
               key={iso}
               type="button"
               data-iso={iso}
+              data-autofocus={(iso === focusIso && !past) || undefined}
               disabled={past}
               tabIndex={iso === focusIso ? 0 : -1}
               aria-pressed={selected}

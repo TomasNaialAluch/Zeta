@@ -124,10 +124,12 @@ git push
 
 | URL | Carpeta | Contenido |
 | --- | --- | --- |
-| `/` | `app/page.tsx` | Intro en video, hero, "La experiencia" (videos), trabajos, servicios |
+| `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), Hero, servicios y cómo contratar, "La experiencia" (videos), trabajos realizados (con la rueda del costado para saltar de uno a otro) |
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
-| `/contacto` | `app/contact/` | Formulario paso a paso (se puede usar con flechas y Enter) |
+| `/contacto` | `app/contact/` | Formulario paso a paso en una tira que se desliza. Obligatorios: nombre, contacto y tipo de evento |
+| `/scy` | `app/scy/` | SCY, las viandas: unidad aparte, con WhatsApp para el menú semanal |
+| `/terminos` | `app/terms/` | Términos y condiciones de contratación |
 | `/servicios/<slug>` | `app/servicios/` | Cenas privadas, asados, eventos de empresa, cumpleaños |
 
 Las carpetas de `app/` están en inglés y las URLs en español: lo resuelven los `redirects` y `rewrites` de [`next.config.js`](next.config.js). Los links internos van siempre en español.
@@ -174,9 +176,11 @@ assets-src/     Material de trabajo (no se publica)
 
 | Para cambiar | Archivo |
 | --- | --- |
-| Dominio, Instagram, título | `content/site.ts` |
+| Dominio, Instagram, WhatsApp, título | `content/site.ts` |
 | Menú | `content/navigation.ts` |
-| Servicios del inicio | `content/services.ts` |
+| Términos y condiciones (texto aprobado por ZETA) | `content/terms.ts` |
+| SCY | `content/scy.ts` |
+| Servicios del inicio, pasos para contratar, qué incluye y zonas | `content/services.ts` |
 | Páginas de servicio y preguntas frecuentes | `content/service-pages.ts` |
 | Textos largos de cada trabajo | `content/project-texts.ts` |
 | SEO (títulos, descripciones, datos estructurados) | `lib/seo.ts` y `metadata` de cada página |

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import ProjectCard from '@/components/projects/ProjectCard'
 import {getProjects} from '@/lib/projects-store'
 import {pageMeta} from '@/lib/seo'
 
@@ -15,21 +15,11 @@ export default async function WorkPage() {
   return (
     <main className="px-5 md:px-10 pt-28 pb-16">
       <h1 className="h-xl mb-12">TRABAJOS</h1>
-      {projects.map((p) => (
-        <Link
-          key={p.slug}
-          href={`/trabajos/${p.slug}`}
-          className="group flex justify-between items-baseline gap-4 py-5 border-t border-g2 hover:pl-2 transition-all"
-        >
-          <span className="meta text-g1">{p.n}</span>
-          <span className="font-serif text-4xl md:text-6xl group-hover:italic flex-1">{p.title}</span>
-          <span className="meta text-right hidden sm:block">
-            {p.type}
-            <br />
-            {p.date}
-          </span>
-        </Link>
-      ))}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-6 md:gap-y-12">
+        {projects.map((p) => (
+          <ProjectCard key={p.slug} p={p} />
+        ))}
+      </div>
     </main>
   )
 }

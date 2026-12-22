@@ -5,14 +5,17 @@ import {jumpTo} from '@/lib/smoothScroll'
 
 /**
  * Índice de trabajos en forma de rueda (estilo selector de cámara).
- * - Cerrado: media rueda con marcas asomando por el borde izquierdo.
+ * - Acompaña el scroll mientras se ven los trabajos: cerrada, media rueda asoma por el borde
+ *   izquierdo y marca el trabajo que está en pantalla. SelectedWork le reserva ese margen.
  * - Al acercar el mouse: se despliega; la letra crece según la cercanía del cursor (fisheye)
  *   y suena un "tic" cada vez que cambia el trabajo enfocado.
  * - Click: la rueda hace un pulso y la página se desplaza suavemente hasta el trabajo.
+ * - Táctil: se arrastra el dedo por el borde y al soltar viaja al trabajo enfocado.
  */
 
-const ROW = 56 // alto de cada fila (px)
-const RADIUS = 440 // radio de la rueda (px)
+const MAX_ROW = 56 // alto de cada fila (px); se achica si no entran todos los trabajos
+const MIN_RADIUS = 440 // radio de la rueda (px); crece con más trabajos
+const MAX_SAG = 32 // cuánto se pueden meter las puntas hacia el borde (px): más, y se salen de la pantalla
 const PAD = 24
 const MIN_SCALE = 0.4
 
@@ -23,8 +26,16 @@ function easeInOut(t: number) {
 }
 
 export default function WorkDial({projects}: {projects: Project[]}) {
+  const [ROW, setRow] = useState(MAX_ROW)
+  useEffect(() => {
+    const fit = () => setRow(Math.min(MAX_ROW, Math.floor((window.innerHeight - 200) / projects.length)))
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [projects.length])
   const HEIGHT = PAD * 2 + ROW * projects.length
   const CENTER_Y = HEIGHT / 2
+  const RADIUS = Math.max(MIN_RADIUS, (((projects.length - 1) / 2) * ROW) ** 2 / (2 * MAX_SAG))
   const [visible, setVisible] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0) // trabajo visible en pantalla
@@ -120,7 +131,7 @@ export default function WorkDial({projects}: {projects: Project[]}) {
     const isOpen = openRef.current
     // Si no hay cursor encima, la rueda se centra en el trabajo activo.
     const goal = isOpen ? mouseY.current : PAD + (activeRef.current + 0.5) * ROW
-    shownY.current += (goal - shownY.current) * 0.22
+    shownY.current += (goal - shownY.current) * 0.35
     const y = shownY.current
 
     projects.forEach((_, i) => {
@@ -139,7 +150,7 @@ export default function WorkDial({projects}: {projects: Project[]}) {
 
     if (isOpen || Math.abs(goal - y) > 0.3) raf.current = requestAnimationFrame(paint)
     else raf.current = 0
-  }, [projects, CENTER_Y])
+  }, [projects, CENTER_Y, ROW, RADIUS])
 
   const startPaint = useCallback(() => {
     if (!raf.current) raf.current = requestAnimationFrame(paint)
@@ -162,6 +173,9 @@ export default function WorkDial({projects}: {projects: Project[]}) {
   }
 
   const onMove = (e: React.PointerEvent) => {
+    if (scrolling.current) return
+    // Tras un viaje el mouse puede haber quedado encima: con moverlo se vuelve a abrir.
+    if (!openRef.current) return onEnter(e)
     const rect = wrapRef.current!.getBoundingClientRect()
     const y = Math.min(Math.max(e.clientY - rect.top, PAD), HEIGHT - PAD)
     mouseY.current = y
@@ -212,10 +226,12 @@ export default function WorkDial({projects}: {projects: Project[]}) {
     onLeave()
 
     const from = window.scrollY
-    const to = Math.max(0, el.getBoundingClientRect().top + from - 72)
+    const box = el.getBoundingClientRect()
+    // Lo deja centrado en pantalla, o debajo del encabezado si es más alto que ella.
+    const to = Math.max(0, box.top + from - Math.max(72, (window.innerHeight - box.height) / 2))
     const dist = Math.abs(to - from)
     // Viaje pedido a propósito por el usuario: se anima siempre, incluso con "reducir movimiento".
-    const dur = Math.min(1600, 700 + dist * 0.25)
+    const dur = Math.min(1000, 450 + dist * 0.15)
     const t0 = performance.now()
     let lastBucket = 0
 
@@ -247,14 +263,14 @@ export default function WorkDial({projects}: {projects: Project[]}) {
       onPointerCancel={onLeave}
       onPointerLeave={onLeave}
       aria-label="Índice de trabajos"
-      className={`fixed left-0 z-40 text-ink transition-opacity duration-500 ${
+      className={`fixed left-0 z-40 w-12 md:w-16 select-none text-ink transition-opacity duration-500 ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
       style={{
         top: '50%',
         height: HEIGHT,
         marginTop: -HEIGHT / 2,
-        width: open ? 'min(420px, 100vw)' : 64,
+        width: open ? 'min(480px, 100vw)' : undefined,
         touchAction: 'none', // el dedo arrastra la rueda, no la página
       }}
     >
@@ -263,7 +279,7 @@ export default function WorkDial({projects}: {projects: Project[]}) {
         width="64"
         height={HEIGHT}
         viewBox={`0 0 64 ${HEIGHT}`}
-        className={`absolute left-0 top-0 transition-[opacity,transform] duration-300 ${
+        className={`absolute -left-4 md:left-0 top-0 transition-[opacity,transform] duration-300 ${
           open ? 'opacity-0 -translate-x-4' : 'opacity-100'
         }`}
         aria-hidden
@@ -290,18 +306,25 @@ export default function WorkDial({projects}: {projects: Project[]}) {
         })}
       </svg>
       <span
-        className={`meta absolute left-9 transition-opacity duration-300 ${open ? 'opacity-0' : 'opacity-100'}`}
-        style={{top: CENTER_Y - 10, fontSize: 10}}
+        className={`meta absolute left-3 md:left-5 whitespace-nowrap transition-opacity duration-300 ${open ? 'opacity-0' : 'opacity-100'}`}
+        style={{top: HEIGHT + 4, fontSize: 10}}
         aria-hidden
       >
-        {projects[active].n}
+        {active + 1}/{projects.length}
+      </span>
+      <span
+        className={`meta absolute left-5 md:left-10 whitespace-nowrap transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        style={{top: -20}}
+        aria-hidden
+      >
+        ELEGÍ UN TRABAJO
       </span>
 
       {/* Rueda abierta */}
       <div
         aria-hidden
-        className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
-        style={{background: 'linear-gradient(to right, rgba(244,241,235,.96) 0%, rgba(244,241,235,.9) 55%, rgba(244,241,235,0) 100%)'}}
+        className={`absolute -inset-y-10 inset-x-0 -z-10 pointer-events-none transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
+        style={{background: 'linear-gradient(to right, rgb(244,241,235) 82%, rgba(244,241,235,0) 100%)'}}
       />
       <nav
         className={`absolute inset-0 overflow-hidden transition-[opacity,transform] duration-300 ease-out ${
@@ -326,7 +349,7 @@ export default function WorkDial({projects}: {projects: Project[]}) {
             <span className="meta" style={{fontSize: 11}}>
               {p.n}
             </span>
-            <span className={`font-serif leading-none ${focus === i || (focus === null && active === i) ? 'italic' : ''}`} style={{fontSize: 44}}>
+            <span className={`font-serif leading-none ${focus === i || (focus === null && active === i) ? 'italic' : ''}`} style={{fontSize: Math.min(44, ROW)}}>
               {p.title}
             </span>
           </a>

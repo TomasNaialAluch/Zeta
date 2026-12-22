@@ -1,4 +1,5 @@
 import ContactWizard from '@/components/contact/ContactWizard'
+import WhatsAppLink from '@/components/ui/WhatsAppLink'
 import {site} from '@/content/site'
 import {pageMeta} from '@/lib/seo'
 
@@ -16,7 +17,8 @@ export default function ContactPage() {
         HAGAMOS ALGO. — Buenos Aires, Argentina ·{' '}
         <a href={`https://instagram.com/${site.ig}`} className="underline">
           @{site.ig}
-        </a>
+        </a>{' '}
+        <WhatsAppLink className="underline ml-3" />
       </p>
       <ContactWizard />
     </main>

@@ -2,7 +2,7 @@ import {pedidos} from '@/lib/firebase-admin'
 import {esLocal, escribir, leer} from '@/lib/dev-store'
 
 const RESEND_URL = 'https://api.resend.com/emails'
-const FIELDS = ['nombre', 'contacto', 'tipo', 'fecha', 'personas', 'mensaje', 'restricciones'] as const
+const FIELDS = ['nombre', 'contacto', 'tipo', 'lugar', 'fecha', 'personas', 'mensaje', 'restricciones'] as const
 
 export async function POST(request: Request) {
   const raw = await request.json().catch(() => null)

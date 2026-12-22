@@ -9,8 +9,11 @@ export type ServicePage = {
   photos: {src: string; alt: string}[]
 }
 
-export const faq: [question: string, answer: string][] = [
+export const faq: [question: string, answer: string, link?: {label: string; href: string}][] = [
   ['¿Cuánto sale?', 'Se cotiza según la cantidad de personas, el menú, el lugar y lo que haga falta de servicio. Escribinos con esos datos y te pasamos una propuesta.'],
+  ['¿Qué incluye?', 'Diseño del menú, planificación, compra de materia prima, producción, ejecución gastronómica y limpieza del espacio de trabajo. Mozos, vajilla, equipamiento, bebidas y traslado se cotizan aparte, según lo que necesite el evento.'],
+  ['¿En qué zonas trabajan?', 'En CABA, Gran Buenos Aires y cualquier parte del país, con coordinación previa. El traslado se cotiza según la ubicación.'],
+  ['¿Cómo reservo la fecha?', 'Respondemos dentro de las 24 horas hábiles. La fecha se confirma con una seña del 50%, según las políticas de cancelación de ZETA.', {label: 'VER TÉRMINOS Y CONDICIONES', href: '/terminos'}],
   ['¿Con cuánta anticipación hay que reservar?', 'Cuanto antes, mejor, sobre todo para fines de semana y diciembre. Si la fecha está cerca, consultanos igual.'],
   ['¿Hay un mínimo de personas?', 'Hicimos desde una cena para 5 hasta un evento para 150. Contanos cuántos son y vemos cómo encararlo.'],
   ['¿Se puede adaptar el menú?', 'El menú se conversa antes. Avisanos si hay alergias, restricciones o gente que no come algo, así te decimos qué se puede hacer.'],
@@ -69,7 +72,7 @@ export const servicePages: ServicePage[] = [
     intro: 'Comida que la gente va a comentar al día siguiente en la oficina.',
     sections: [
       ['Qué podemos hacer', 'Asado, hamburguesas, pizza omakase, o un menú pensado desde cero para una presentación, un lanzamiento o el cierre del año.'],
-      ['A qué escala', 'Cocinamos desde cenas para 5 personas hasta un evento de hamburguesas para 150 invitados.'],
+      ['A qué escala', 'Cocinamos desde cenas para 5 personas hasta un evento para 150 invitados.'],
       ['Cómo empezamos', 'Mandanos la fecha, el lugar, cuántas personas son y qué tienen en mente. Con eso armamos la propuesta.'],
     ],
     photos: [{src: '/projects/pizza-omakase/zeta-36.jpg', alt: 'Pizza recién salida del horno'}],

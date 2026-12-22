@@ -4,12 +4,6 @@ import type {User} from 'firebase/auth'
 import {achicar} from '@/lib/achicar-foto'
 import type {Evento} from '@/lib/projects-store'
 
-const LAYOUTS = [
-  {id: 'full', label: 'Una foto grande'},
-  {id: 'asym', label: 'Una foto, a un costado'},
-  {id: 'pair', label: 'Dos fotos lado a lado (usa la 2ª y la 3ª)'},
-] as const
-
 const slugify = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'evento'
 
@@ -163,14 +157,6 @@ export default function EventosAdmin({user}: {user: User}) {
                 <label className="block">
                   <span className="meta text-g1">TEXTO LARGO (OPCIONAL)</span>
                   <textarea className={input} rows={3} value={e.context} onChange={(ev) => patch(i, {context: ev.target.value})} />
-                </label>
-                <label className="block">
-                  <span className="meta text-g1">CÓMO SE VE EN EL INICIO</span>
-                  <select className={input} value={e.layout} onChange={(ev) => patch(i, {layout: ev.target.value as Evento['layout']})}>
-                    {LAYOUTS.map((l) => (
-                      <option key={l.id} value={l.id}>{l.label}</option>
-                    ))}
-                  </select>
                 </label>
 
                 <div>

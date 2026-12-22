@@ -11,6 +11,8 @@ export default async function sitemap() {
     '/trabajos',
     '/sobre-mi',
     '/contacto',
+    '/scy',
+    '/terminos',
     ...servicePages.map((s) => `/servicios/${s.slug}`),
     ...projects.map((p) => `/trabajos/${p.slug}`),
   ]

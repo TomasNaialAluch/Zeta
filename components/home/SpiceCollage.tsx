@@ -27,8 +27,8 @@ const SPICES = [
 /** Alturas fijas (en %) para que parezcan lomos de libros de distinto tamaño. */
 const HEIGHTS = [82, 96, 74, 100, 88, 92, 70, 98, 84, 94, 76, 100, 86, 72, 96, 80, 90, 78]
 
-const START_MS = 600 // negro puro antes de empezar
-const STAGGER_MS = 130 // retraso entre lomo y lomo
+const START_MS = 150 // negro puro antes de empezar
+const STAGGER_MS = 50 // retraso entre lomo y lomo
 const ENTRY_MS = SPICES.length * STAGGER_MS + 1200
 // Color representativo de cada lomo (mismo orden que SPICES), ajustado para leerse sobre fondo oscuro.
 const SPINE_COLORS = ['hsl(9 61% 61%)','hsl(358 82% 58%)','hsl(2 59% 69%)','hsl(10 69% 58%)','hsl(3 72% 58%)','hsl(12 82% 58%)','hsl(359 58% 58%)','hsl(39 81% 60%)','hsl(22 72% 58%)','hsl(32 90% 58%)','hsl(43 90% 63%)','hsl(96 55% 58%)','hsl(76 79% 58%)','hsl(19 68% 58%)','hsl(32 55% 58%)','hsl(28 55% 58%)','hsl(32 55% 58%)','hsl(25 55% 58%)']
@@ -116,16 +116,18 @@ export default function SpiceCollage() {
         target.style.transition = 'color .6s ease'
         target.style.color = color
       }
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (reduce) return paint()
 
       // Una bolita del color del lomo vuela desde el toque hasta el texto y lo tiñe al llegar.
-      const box = target.getBoundingClientRect()
+      // La pide la persona con su click: se anima siempre, incluso con "reducir movimiento".
+      // Se mide la palabra y no su renglón, que ocupa todo el ancho: si no, la bolita cae al costado.
+      const word = document.createRange()
+      word.selectNodeContents(target)
+      const box = word.getBoundingClientRect()
       const orb = document.createElement('div')
       orb.setAttribute('aria-hidden', 'true')
       orb.style.cssText = `position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;z-index:50;background:${color};box-shadow:0 0 28px 6px ${color}`
       document.body.appendChild(orb)
-      const tx = Math.min(box.left + box.width / 2, window.innerWidth - 20)
+      const tx = box.left + box.width / 2
       const ty = box.top + box.height / 2
       const mx = (e.clientX + tx) / 2
       const my = Math.min(e.clientY, ty) - 90 // pasa por arriba, en arco

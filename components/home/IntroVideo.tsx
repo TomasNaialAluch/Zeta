@@ -4,8 +4,10 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 
 /**
  * Intro de la home: un video de 15 s (chef en primera persona, especias, sartén, muñeco y ZETA
- * formándose en el lente). Se ve una sola vez por sesión, siempre se puede saltar y, si el
- * sistema pide "reducir movimiento", no se muestra.
+ * formándose en el lente). Se ve una sola vez por sesión y se puede omitir desde el primer
+ * segundo con un botón translúcido apenas debajo del centro, donde está la mirada. Con mouse, el video se
+ * acelera a medida que el cursor se acerca al botón. Se muestra también con "reducir movimiento"
+ * (Windows lo activa al apagar los efectos de animación): es parte de la identidad.
  *
  * El video arranca sin sonido (los navegadores bloquean el audio automático); el botón "Sonido"
  * lo activa. Al terminar o saltar se hace un fundido y se avisa al Hero (evento `zeta:intro-done`)
@@ -14,29 +16,33 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 
 const SESSION_KEY = 'zeta-intro'
 const FADE_MS = 700
+const LOGO_AT = 10 // segundo en que se forma ZETA
+const MAX_RATE = 4 // velocidad del video con el mouse sobre "Omitir"
+const REACH = 400 // a cuántos px del botón empieza a acelerar
 
 type Stage = 'check' | 'play' | 'fade' | 'done'
 
 export default function IntroVideo() {
   const [stage, setStage] = useState<Stage>('check')
   const [sound, setSound] = useState(false)
+  const [logo, setLogo] = useState(false) // ZETA en pantalla: el botón baja para no taparlo
   const video = useRef<HTMLVideoElement>(null)
+  const skip = useRef<HTMLButtonElement>(null)
 
   const finish = useCallback(() => {
     setStage(s => (s === 'play' ? 'fade' : s))
   }, [])
 
-  // Decide si la intro corresponde: una vez por sesión y sin "reducir movimiento".
+  // Decide si la intro corresponde: una vez por sesión.
   useEffect(() => {
     let seen = false
     try {
       seen = sessionStorage.getItem(SESSION_KEY) === '1'
     } catch {}
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // Con ahorro de datos o conexión lenta tampoco se muestra: son varios MB.
     const conn = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection
     const slow = conn?.saveData || ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '')
-    if (seen || reduce || slow) {
+    if (seen || slow) {
       setStage('done')
       return
     }
@@ -80,6 +86,19 @@ export default function IntroVideo() {
     return () => window.clearTimeout(t)
   }, [stage])
 
+  // Cuanto más cerca del botón está el mouse, más rápido va; al alejarse vuelve a la normal.
+  const speedUp = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !video.current || !skip.current) return
+    const box = skip.current.getBoundingClientRect()
+    const dx = Math.max(box.left - e.clientX, 0, e.clientX - box.right)
+    const dy = Math.max(box.top - e.clientY, 0, e.clientY - box.bottom)
+    const near = Math.max(0, 1 - Math.hypot(dx, dy) / REACH)
+    video.current.playbackRate = 1 + (MAX_RATE - 1) * near ** 2
+  }
+  const normalSpeed = () => {
+    if (video.current) video.current.playbackRate = 1
+  }
+
   const toggleSound = () => {
     const el = video.current
     if (!el) return
@@ -94,6 +113,8 @@ export default function IntroVideo() {
   return (
     <div
       aria-label="Introducción"
+      onPointerMove={speedUp}
+      onPointerLeave={normalSpeed}
       className="fixed inset-0 z-[300] bg-white transition-opacity ease-out"
       style={{opacity: stage === 'fade' ? 0 : 1, transitionDuration: `${FADE_MS}ms`}}
     >
@@ -106,6 +127,10 @@ export default function IntroVideo() {
           preload="auto"
           poster="/intro/zeta-intro-poster.jpg"
           onEnded={finish}
+          onTimeUpdate={(e) => {
+            // Si el mouse está sobre el botón no se mueve: la persona está por apretarlo.
+            if (e.currentTarget.currentTime >= LOGO_AT && !skip.current?.matches(':hover')) setLogo(true)
+          }}
           className="absolute inset-0 h-full w-full object-contain select-none"
         >
           <source src="/intro/zeta-intro.webm" type="video/webm" />
@@ -121,11 +146,13 @@ export default function IntroVideo() {
         {sound ? 'Silenciar' : 'Activar sonido'}
       </button>
       <button
+        ref={skip}
         type="button"
         onClick={finish}
-        className="absolute right-5 bottom-6 md:right-10 text-[11px] uppercase tracking-[0.2em] text-black/60 hover:text-black transition-colors"
+        className="meta absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-14 px-9 rounded-full border border-white/50 bg-black/45 text-white backdrop-blur-sm hover:bg-black/60 focus-visible:bg-black/60 transition-[top,background-color] duration-500"
+        style={{top: logo ? 'calc(50% + min(13vw, 23svh) + 44px)' : 'calc(50% + min(8vw, 14svh))'}}
       >
-        Saltar →
+        OMITIR →
       </button>
     </div>
   )

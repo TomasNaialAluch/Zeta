@@ -3,6 +3,7 @@ import Hero from '@/components/home/Hero'
 import SelectedWork from '@/components/home/SelectedWork'
 import Experience from '@/components/home/Experience'
 import Services from '@/components/home/Services'
+import Scy from '@/components/home/Scy'
 import ContactCta from '@/components/home/ContactCta'
 import {getProjects} from '@/lib/projects-store'
 import {getVideos} from '@/lib/videos-store'
@@ -22,9 +23,10 @@ export default async function HomePage() {
     <main>
       <IntroVideo />
       <Hero />
+      <Services />
       <Experience videos={videos} />
       <SelectedWork projects={projects} />
-      <Services />
+      <Scy />
       <ContactCta />
     </main>
   )

@@ -13,6 +13,7 @@ type Pedido = {
   nombre: string
   contacto: string
   tipo: string
+  lugar?: string // los pedidos viejos no lo tienen
   fecha: string
   fechaISO: string
   personas: string
@@ -46,6 +47,7 @@ function eventBody(p: Pedido) {
     id: eventId(p.id),
     status: 'confirmed',
     summary: `${p.tipo} — ${p.nombre}`,
+    location: p.lugar || undefined,
     description: [`Contacto: ${p.contacto}`, `Personas: ${p.personas}`, `Restricciones: ${p.restricciones}`, p.mensaje]
       .filter(Boolean)
       .join('\n'),
@@ -259,6 +261,7 @@ export default function AdminPanel() {
                   [
                     ['CONTACTO', p.contacto],
                     ['EVENTO', p.tipo],
+                    ['LUGAR', p.lugar],
                     ['FECHA', p.fecha],
                     ['PERSONAS', p.personas],
                     ['MENSAJE', p.mensaje],

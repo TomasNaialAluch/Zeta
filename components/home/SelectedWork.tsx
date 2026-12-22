@@ -4,21 +4,24 @@ import ProjectEntry from '@/components/projects/ProjectEntry'
 import type {Project} from '@/content/projects'
 
 export default function SelectedWork({projects}: {projects: Project[]}) {
+  // "Referencias" es material de inspiración, no un trabajo hecho: queda solo en /trabajos.
+  const done = projects.filter((p) => p.type !== 'REFERENCIAS')
   return (
-    <section id="work">
-      <WorkDial projects={projects} />
-      <div className="px-5 md:px-10 pt-16 meta flex justify-between">
-        <span>TRABAJOS SELECCIONADOS</span>
-        <span>({projects.length})</span>
+    <section id="work" className="pl-14 pr-5 md:pl-28 md:pr-10 py-14 md:py-20 border-t border-g2">
+      <div className="meta flex justify-between">
+        <h2>TRABAJOS REALIZADOS</h2>
+        <span>({done.length})</span>
       </div>
-      {projects.map((project, index) => (
-        <ProjectEntry key={project.slug} p={project} i={index} />
+      <p className="font-serif text-2xl md:text-3xl mt-3 mb-8 max-w-2xl">
+        Cenas, eventos y colaboraciones que ya cocinamos. Elegí uno con la rueda del costado o seguí bajando.
+      </p>
+      <WorkDial projects={done} />
+      {done.map((project) => (
+        <ProjectEntry key={project.slug} p={project} />
       ))}
-      <div className="px-5 md:px-10 pb-16">
-        <Link href="/trabajos" className="meta underline underline-offset-4">
-          VER TODOS LOS TRABAJOS →
-        </Link>
-      </div>
+      <Link href="/trabajos" className="meta underline underline-offset-4 inline-block mt-10">
+        VER TODOS LOS TRABAJOS →
+      </Link>
     </section>
   )
 }
