@@ -25,7 +25,7 @@ export default function WorkArchive({projects}: {projects: Project[]}) {
                     <Image src={photo.src!} alt={photo.kind} fill sizes="(min-width:768px) 18vw,50vw" className="object-cover object-[50%_75%]" />
                   ) : (
                     // Todavía sin fotos: una especia, apagada.
-                    <Image src={`/especias/${SPICES[(i * 5 + 1) % SPICES.length]}.jpg`} alt="" fill sizes="(min-width:768px) 18vw,50vw" className="object-cover brightness-[.6]" />
+                    <Image src={`/especias/lomos/${SPICES[(i * 5 + 1) % SPICES.length]}.webp`} alt="" fill sizes="(min-width:768px) 18vw,50vw" className="object-cover brightness-[.6]" />
                   )}
                 </div>
                 <h3 className={`t-serif mt-3 text-2xl uppercase md:text-[27px] ${on ? 'italic text-oro' : ''}`}>{p.title}</h3>

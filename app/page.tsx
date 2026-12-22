@@ -1,7 +1,6 @@
 import IntroVideo from '@/components/home/IntroVideo'
 import Hero from '@/components/home/Hero'
 import SelectedWork from '@/components/home/SelectedWork'
-import Experience from '@/components/home/Experience'
 import Services from '@/components/home/Services'
 import Formats from '@/components/home/Formats'
 import Hiring from '@/components/home/Hiring'
@@ -24,12 +23,11 @@ export default async function HomePage() {
   return (
     <main className="on-dark bg-ink text-paper">
       <IntroVideo />
-      <Hero />
+      <Hero videos={videos} />
       <Services />
       <Formats />
       <Hiring />
       <SelectedWork projects={projects} />
-      <Experience videos={videos} />
       <Scy />
       <ContactCta />
     </main>

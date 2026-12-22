@@ -49,7 +49,7 @@ export default async function ProjectPage({params}: Params) {
             <Image src={main.src!} alt={main.kind} fill priority sizes="(min-width:768px) 50vw,100vw" className="object-cover object-[50%_80%]" />
           ) : (
             // Todavía sin fotos: una especia, apagada, como en el inicio.
-            <Image src={`/especias/${SPICES[(index * 5 + 1) % SPICES.length]}.jpg`} alt="" fill priority sizes="(min-width:768px) 50vw,100vw" className="object-cover brightness-[.6]" />
+            <Image src={`/especias/lomos/${SPICES[(index * 5 + 1) % SPICES.length]}.webp`} alt="" fill priority sizes="(min-width:768px) 50vw,100vw" className="object-cover brightness-[.6]" />
           )}
         </div>
         <div className="px-5 pb-6 pt-[22px] md:px-14 md:pb-14 md:pt-[104px]">

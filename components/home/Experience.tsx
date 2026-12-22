@@ -17,6 +17,9 @@ const RESIZE_S = 1 // duración de agrandar / achicar
 const RESIZE_EASE = 'power3.inOut'
 
 /**
+ * Hoy no se muestra: los videos están en las tiras de la portada (SpiceCollage). Para volver a
+ * ponerla, sumar <Experience videos={videos} /> en app/page.tsx.
+ *
  * Videos de un día de evento, para que el cliente vea cómo es la experiencia.
  * Compactos hasta que se les da play: el que suena se agranda (y el otro baja debajo);
  * al pausar vuelve al tamaño chico. Se reproduce uno a la vez.

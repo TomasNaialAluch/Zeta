@@ -1,16 +1,17 @@
 import NavLink from '@/components/layout/NavLink'
 import WhatsAppLink from '@/components/ui/WhatsAppLink'
 import SpiceCollage from '@/components/home/SpiceCollage'
+import type {ExperienceVideo} from '@/content/experience'
 
 /**
  * Portada: qué hace ZETA y cómo pedirlo. Los textos con `data-hero-line` son los que pintan las
  * bolitas de color (ver SpiceCollage). Los tamaños se miden también contra el alto, para que en
  * notebooks bajas el título no se suba al encabezado.
  */
-export default function Hero() {
+export default function Hero({videos}: {videos: ExperienceVideo[]}) {
   return (
     <section className="relative flex h-[100svh] min-h-[600px] flex-col justify-end bg-ink px-5 pb-[26px] text-paper md:px-14 md:pb-[clamp(20px,5svh,48px)]">
-      <SpiceCollage />
+      <SpiceCollage videos={videos} />
       <p className="relative self-start">
         <span data-hero-line="0" className="t-serif inline-block !leading-[.8] text-oro text-[clamp(72px,min(29vw,13.5svh),176px)] md:text-[clamp(96px,min(12.2vw,19.5svh),176px)]">
           ZETA
