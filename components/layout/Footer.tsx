@@ -18,6 +18,7 @@ export default function Footer() {
       <div className="flex flex-wrap justify-between gap-x-6 gap-y-3">
         <span>ZETA — BUENOS AIRES</span>
         <WhatsAppLink />
+        <a href={`mailto:${site.email}`}>{site.email}</a>
         <a href={`https://instagram.com/${site.ig}`} aria-label={`Instagram: @${site.ig}`} className="inline-flex items-center gap-2">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5" />

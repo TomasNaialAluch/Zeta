@@ -15,10 +15,13 @@ export default function ContactPage() {
       <h1 className="sr-only">Contratar un chef para tu cena privada o evento en Buenos Aires</h1>
       <p className="meta mb-10">
         HAGAMOS ALGO. — Buenos Aires, Argentina ·{' '}
-        <a href={`https://instagram.com/${site.ig}`} className="underline">
+        <a href={`https://instagram.com/${site.ig}`} className="underline mr-3">
           @{site.ig}
         </a>{' '}
-        <WhatsAppLink className="underline ml-3" />
+        <WhatsAppLink className="underline mr-3" />{' '}
+        <a href={`mailto:${site.email}`} className="underline">
+          {site.email}
+        </a>
       </p>
       <ContactWizard />
     </main>

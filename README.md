@@ -176,7 +176,7 @@ assets-src/     Material de trabajo (no se publica)
 
 | Para cambiar | Archivo |
 | --- | --- |
-| Dominio, Instagram, WhatsApp, título | `content/site.ts` |
+| Dominio, Instagram, WhatsApp, mail que se muestra, título | `content/site.ts` |
 | Menú | `content/navigation.ts` |
 | Términos y condiciones (texto aprobado por ZETA) | `content/terms.ts` |
 | SCY | `content/scy.ts` |
