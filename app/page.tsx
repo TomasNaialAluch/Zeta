@@ -7,7 +7,6 @@ import Hiring from '@/components/home/Hiring'
 import Scy from '@/components/home/Scy'
 import ContactCta from '@/components/home/ContactCta'
 import {getProjects} from '@/lib/projects-store'
-import {getVideos} from '@/lib/videos-store'
 import {pageMeta} from '@/lib/seo'
 
 export const metadata = pageMeta({
@@ -19,11 +18,11 @@ export const metadata = pageMeta({
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const [projects, videos] = await Promise.all([getProjects(), getVideos()])
+  const projects = await getProjects()
   return (
     <main className="on-dark bg-ink text-paper">
       <IntroVideo />
-      <Hero videos={videos} />
+      <Hero />
       <Services />
       <Formats />
       <Hiring />

@@ -168,7 +168,7 @@ export default function VideosAdmin({user}: {user: User}) {
         <button className={solid} disabled={!!busy || !dirty} onClick={guardar}>GUARDAR Y PUBLICAR</button>
         <span className="meta text-g1">{busy || (dirty ? 'TENÉS CAMBIOS SIN GUARDAR' : '')}</span>
       </div>
-      <p className="text-sm text-g1 mb-6">Los dos primeros se ven en la portada, como tiras entre las especias. MP4, mejor en vertical. La portada se arma sola y la podés cambiar.</p>
+      <p className="text-sm text-g1 mb-6">Los de Pizza omakase y Asado se ven en la página de esos trabajos. Los que agregues no aparecen en el sitio por ahora. MP4, mejor en vertical. La portada se arma sola y la podés cambiar.</p>
       {msg && <p role="status" className="meta mb-6 text-[#E2573B]">{msg}</p>}
 
       {!items.length && <p className="font-serif text-2xl text-g1">No hay videos. Sin videos, la sección no aparece en el inicio.</p>}

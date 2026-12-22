@@ -124,7 +124,7 @@ git push
 
 | URL | Carpeta | Contenido |
 | --- | --- | --- |
-| `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), portada con las especias y dos videos de eventos entre las tiras, servicios, formatos, cómo contratar, trabajos (con la rueda del costado), SCY |
+| `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), portada con las especias, servicios, formatos, cómo contratar, trabajos (con la rueda del costado), SCY |
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
 | `/contacto` | `app/contact/` | Formulario en una sola pantalla: cada dato completado enciende una especia. Obligatorios: nombre y un WhatsApp o mail. La versión anterior, en tira, está guardada y apagada: [cómo prenderla](components/contact/tira/README.md) |
@@ -143,7 +143,7 @@ Se entra con **zetalezcano@gmail.com**.
 - **Pedidos:** Nuevos, Aceptados y Rechazados, con todos los datos. "Conectar mi calendario" permite que los aceptados con fecha se pasen a Google Calendar.
 - **Calendario:** vista mensual. Naranja = falta aceptar, verde = aceptado.
 - **Eventos:** crear, editar, ordenar, subir varias fotos y elegir la principal. Publicar con "Guardar y publicar".
-- **Videos:** los dos primeros salen en las tiras de la portada. MP4 hasta 200 MB, portada automática que se puede cambiar.
+- **Videos:** los de pizza y asado se ven en la página de su trabajo (`videoProject` en `content/experience.ts`). Los que se agreguen no se muestran por ahora. MP4 hasta 200 MB, portada automática que se puede cambiar.
 - **Sobre mí:** foto y textos de la página Sobre mí. Publicar con "Guardar y publicar".
 
 ---

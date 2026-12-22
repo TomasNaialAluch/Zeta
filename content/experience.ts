@@ -11,6 +11,3 @@ export const videoProject: Record<string, string> = {
   '/experience/pizza.mp4': 'pizza-omakase',
   '/experience/asado.mp4': 'rock-n-roll',
 }
-
-/** Qué parte de la miniatura se ve en la tira de la portada, que es angosta. Sin indicar, el centro. */
-export const stripFocus: Record<string, string> = {'/experience/pizza.mp4': '6% 50%'}

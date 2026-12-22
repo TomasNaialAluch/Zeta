@@ -1,13 +1,7 @@
 'use client'
 
-import {Fragment, useEffect, useRef, useState} from 'react'
-import VideoDialog from '@/components/ui/VideoDialog'
-import {stripFocus, type ExperienceVideo} from '@/content/experience'
+import {useEffect, useRef, useState} from 'react'
 import {HEIGHTS, SPICES} from '@/content/spices'
-
-// Los dos primeros videos de "La experiencia" ocupan el lugar de un lomo cada uno.
-// El lugar cambia entre compu y celular, donde entran menos.
-const SLOTS = {desktop: [12, 14], mobile: [9, 13]}
 
 const START_MS = 150 // negro puro antes de empezar
 const STAGGER_MS = 50 // retraso entre lomo y lomo
@@ -23,15 +17,13 @@ const IDLE_MS = 1800 // sin mover el mouse, el brillo se pasea solo cada tanto
  * Fondo del Hero: negro al principio. Al apoyar el mouse (o tocar) aparecen lomos de
  * especias como en una estantería, inclinados, y se quedan. El brillo de cristal
  * sigue al mouse; si el mouse está quieto, se pasea solo por los lomos al azar.
- * Dos de las tiras son videos de eventos: al tocarlas se abren a pantalla completa.
  */
-export default function SpiceCollage({videos}: {videos: ExperienceVideo[]}) {
+export default function SpiceCollage() {
   const root = useRef<HTMLDivElement>(null)
   const [revealed, setRevealed] = useState(false)
   const [entered, setEntered] = useState(false) // terminó la entrada escalonada
   const [lit, setLit] = useState<number | null>(null)
   const [blink, setBlink] = useState<number | null>(null)
-  const [open, setOpen] = useState<ExperienceVideo | null>(null)
   const lastMove = useRef(0)
   const nextLine = useRef(0) // a cuál de los 4 textos le toca el próximo color
 
@@ -79,7 +71,7 @@ export default function SpiceCollage({videos}: {videos: ExperienceVideo[]}) {
 
     // Clic/toque en un lomo: parpadea en negro y su color viaja al siguiente texto del Hero.
     const onClick = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest('a,button,dialog')) return
+      if ((e.target as HTMLElement).closest('a,button')) return
       const spine = document
         .elementsFromPoint(e.clientX, e.clientY)
         .find(el => (el as HTMLElement).dataset?.spine !== undefined) as HTMLElement | undefined
@@ -160,74 +152,36 @@ export default function SpiceCollage({videos}: {videos: ExperienceVideo[]}) {
     return () => window.clearInterval(id)
   }, [revealed])
 
-  /** Los videos que van en el lugar del lomo `i`, y en qué pantallas. */
-  const slots = (i: number) =>
-    videos.slice(0, 2).flatMap((video, v) => [
-      ...(SLOTS.desktop[v] === i ? [{video, show: 'hidden md:block'}] : []),
-      ...(SLOTS.mobile[v] === i ? [{video, show: 'md:hidden'}] : []),
-    ])
-  const hiddenFor = (i: number) => slots(i).map(({show}) => (show === 'md:hidden' ? 'hidden md:block' : 'md:hidden')).join(' ')
-
   return (
     <div ref={root} className="spice-shelf absolute inset-0 overflow-clip pointer-events-none">
       <div aria-hidden className={`spice-tilt ${revealed ? 'is-on' : ''}`}>
         {SPICES.map((name, i) => {
           const delay = revealed && !entered ? `${i * STAGGER_MS}ms` : '0ms'
           return (
-            <Fragment key={name}>
-              {slots(i).map(({video, show}) => (
+            <div
+              key={name}
+              data-spine={i}
+              className={`spice-spine ${lit === i ? 'is-lit' : ''} ${lit !== null && lit !== i ? 'is-dim' : ''} ${blink === i ? 'is-blink' : ''}`}
+              style={{height: `${HEIGHTS[i]}%`, transitionDelay: delay}}
+            >
+              {revealed && (
+                // Tiras ya recortadas y comprimidas (public/especias/lomos): livianas, sin pasar por el optimizador.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={show} src={video.poster} alt="" draggable={false} className={`spice-video ${show} min-w-0 object-cover`} style={{transitionDelay: delay, objectPosition: stripFocus[video.src]}} />
-              ))}
-              <div
-                data-spine={i}
-                className={`spice-spine ${hiddenFor(i)} ${lit === i ? 'is-lit' : ''} ${lit !== null && lit !== i ? 'is-dim' : ''} ${blink === i ? 'is-blink' : ''}`}
-                style={{height: `${HEIGHTS[i]}%`, transitionDelay: delay}}
-              >
-                {revealed && (
-                  // Tiras ya recortadas y comprimidas (public/especias/lomos): livianas, sin pasar por el optimizador.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/especias/lomos/${name}.webp`}
-                    alt=""
-                    decoding="async"
-                    draggable={false}
-                    className="spice-img absolute inset-0 h-full w-full object-cover"
-                  />
-                )}
-                <span className="spice-sheen" />
-              </div>
-            </Fragment>
+                <img
+                  src={`/especias/lomos/${name}.webp`}
+                  alt=""
+                  decoding="async"
+                  draggable={false}
+                  className="spice-img absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+              <span className="spice-sheen" />
+            </div>
           )
         })}
       </div>
       {/* oscurece abajo/izquierda para que el texto del Hero se siga leyendo */}
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,#0E0E0E_12%,#0E0E0Ec4_55%,#0E0E0E18_90%)] md:bg-[linear-gradient(to_top,#0E0E0E_4%,#0E0E0Eb0_45%,#0E0E0E10_85%),linear-gradient(to_right,#0E0E0Ecc,#0E0E0E00_70%)]" />
-      {/* La misma estantería, vacía, por encima del velo: ubica el botón justo sobre la tira de cada video. */}
-      <div className="spice-tilt spice-slot">
-        {SPICES.map((name, i) => (
-          <Fragment key={name}>
-            {slots(i).map(({video, show}) => (
-              <button
-                key={show}
-                type="button"
-                aria-label={`Ver video: ${video.title}`}
-                onClick={() => setOpen(video)}
-                className={`spice-video !opacity-100 !transform-none !shadow-none ${show} group pointer-events-auto min-w-0`}
-              >
-                <span className="absolute left-1/2 top-[8%] md:top-[13%] flex -translate-x-1/2 rotate-[7deg] md:rotate-[9deg] flex-col items-center gap-2 font-semibold text-paper">
-                  <span className="grid h-[52px] w-[52px] md:h-[76px] md:w-[76px] place-items-center rounded-full bg-paper text-ink shadow-[0_0_0_6px_#0E0E0E55] transition-transform duration-300 group-hover:scale-110">
-                    <svg viewBox="0 0 10 10" className="w-1/3" aria-hidden><path d="M2 0L10 5L2 10z" fill="currentColor" /></svg>
-                  </span>
-                  <span className="whitespace-nowrap bg-ink px-2 py-1 text-[15px] md:px-3 md:text-[17px]">Ver video</span>
-                </span>
-              </button>
-            ))}
-            <span aria-hidden className={hiddenFor(i)} />
-          </Fragment>
-        ))}
-      </div>
-      {open && <VideoDialog src={open.src} poster={open.poster} title={open.title} onClose={() => setOpen(null)} />}
     </div>
   )
 }
