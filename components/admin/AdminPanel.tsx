@@ -1,7 +1,16 @@
 'use client'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User} from 'firebase/auth'
-import {auth} from '@/lib/firebase-client'
+import {
+  GoogleAuthProvider,
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+  type UserCredential,
+} from 'firebase/auth'
+import {auth, entraEnLaMismaPestana} from '@/lib/firebase-client'
 import EventosAdmin from '@/components/admin/EventosAdmin'
 import VideosAdmin from '@/components/admin/VideosAdmin'
 import SobreMiAdmin from '@/components/admin/SobreMiAdmin'
@@ -30,6 +39,7 @@ const recibido = (iso: string) =>
     : ''
 
 const ADMIN_EMAIL = 'zetalezcano@gmail.com'
+const VUELVE_DE_CALENDARIO = 'zeta-conectando-calendario'
 const TABS: {id: Estado; label: string}[] = [
   {id: 'nuevo', label: 'NUEVOS'},
   {id: 'aceptado', label: 'ACEPTADOS'},
@@ -68,6 +78,21 @@ export default function AdminPanel() {
 
   useEffect(() => onAuthStateChanged(auth(), setUser), [])
 
+  // En celulares Google vuelve a esta misma página: acá se recibe el resultado.
+  useEffect(() => {
+    getRedirectResult(auth())
+      .then((result) => {
+        const eraCalendario = sessionStorage.getItem(VUELVE_DE_CALENDARIO) === '1'
+        sessionStorage.removeItem(VUELVE_DE_CALENDARIO)
+        if (result && eraCalendario) guardarCalendario(result)
+      })
+      .catch(() => {
+        const eraCalendario = sessionStorage.getItem(VUELVE_DE_CALENDARIO) === '1'
+        sessionStorage.removeItem(VUELVE_DE_CALENDARIO)
+        setMsg(eraCalendario ? 'No se pudo conectar el calendario. Probá de nuevo.' : 'No se pudo entrar. Probá de nuevo.')
+      })
+  }, [])
+
   const api = useCallback(
     async (method: 'GET' | 'PATCH', body?: object) => {
       const res = await fetch('/api/admin/pedidos', {
@@ -98,12 +123,18 @@ export default function AdminPanel() {
     if (allowed) load()
   }, [allowed, load])
 
+  function guardarCalendario(result: UserCredential) {
+    if (result.user.email !== ADMIN_EMAIL) return setMsg(`Conectá con ${ADMIN_EMAIL}.`)
+    setCalToken(GoogleAuthProvider.credentialFromResult(result)?.accessToken ?? '')
+  }
+
   async function login() {
     setMsg('')
     const provider = new GoogleAuthProvider()
     provider.setCustomParameters({prompt: 'select_account', login_hint: ADMIN_EMAIL})
     try {
-      await signInWithPopup(auth(), provider)
+      if (entraEnLaMismaPestana()) await signInWithRedirect(auth(), provider)
+      else await signInWithPopup(auth(), provider)
     } catch {
       setMsg('No se pudo entrar. Probá de nuevo.')
     }
@@ -115,9 +146,13 @@ export default function AdminPanel() {
     provider.addScope('https://www.googleapis.com/auth/calendar.events')
     provider.setCustomParameters({login_hint: ADMIN_EMAIL})
     try {
-      const result = await signInWithPopup(auth(), provider)
-      if (result.user.email !== ADMIN_EMAIL) return setMsg(`Conectá con ${ADMIN_EMAIL}.`)
-      setCalToken(GoogleAuthProvider.credentialFromResult(result)?.accessToken ?? '')
+      if (entraEnLaMismaPestana()) {
+        // Salir de la página borra lo que no se guardó en Eventos, Videos o Sobre mí, y el iPhone no avisa.
+        const sinCambios = window.dispatchEvent(new Event('beforeunload', {cancelable: true}))
+        if (!sinCambios) return setMsg('Tenés cambios sin guardar. Guardalos antes de conectar el calendario.')
+        sessionStorage.setItem(VUELVE_DE_CALENDARIO, '1')
+        await signInWithRedirect(auth(), provider)
+      } else guardarCalendario(await signInWithPopup(auth(), provider))
     } catch {
       setMsg('No se pudo conectar el calendario. Probá de nuevo.')
     }
