@@ -13,5 +13,5 @@ export const navLinks: NavItem[] = [
 /** Orden de las páginas, como en un índice de revista: define hacia qué lado gira la hoja. */
 export const pageOrder = ['/', '/trabajos', '/scy', '/sobre-mi', '/contacto']
 
-/** Páginas que arrancan sobre fondo oscuro. */
-export const isDarkPage = (path: string) => path === '/' || path.startsWith('/trabajos/') || (path === '/contacto' && quoteForm === 'pantalla')
+/** Todo el sitio es oscuro, menos el admin y la cotización en tira (apagada). */
+export const isDarkPage = (path: string) => !path.startsWith('/admin') && (path !== '/contacto' || quoteForm === 'pantalla')

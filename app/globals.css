@@ -1,5 +1,5 @@
 @tailwind base;@tailwind components;@tailwind utilities;
-body{background:#F4F1EB;color:#0E0E0E;-webkit-font-smoothing:antialiased}
+body{background:#0E0E0E;color:#F4F1EB;-webkit-font-smoothing:antialiased}
 .meta{font-family:var(--sans);font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.6}
 .h-xl{font-family:var(--serif);line-height:.9;letter-spacing:-.02em;font-size:clamp(3.5rem,14vw,12rem)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;border:1.5px solid #F4F1EB;color:#F4F1EB;transition:background-color .2s,color .2s,opacity .2s}
@@ -13,7 +13,7 @@ body{background:#F4F1EB;color:#0E0E0E;-webkit-font-smoothing:antialiased}
 .dial-picked{animation:dial-pick .45s ease-out}
 @media (prefers-reduced-motion:reduce){.dial-picked{animation:none}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
-input,select,textarea{background:transparent;border-bottom:1px solid #0E0E0E;padding:14px 0;width:100%;outline:none;border-radius:0;font-size:16px}
+input,select,textarea{background:transparent;border-bottom:1px solid currentColor;padding:14px 0;width:100%;outline:none;border-radius:0;font-size:16px}
 
 /* ── Collage de especias del Hero (lomos de libros) ── */
 .spice-tilt{position:absolute;left:-15%;bottom:-12%;width:130%;height:118%;display:flex;align-items:flex-end;gap:6px;transform:rotate(-9deg);transform-origin:50% 100%}

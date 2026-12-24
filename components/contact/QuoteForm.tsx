@@ -2,18 +2,19 @@
 import {useEffect, useRef, useState} from 'react'
 import DatePicker, {formatLongDate} from '@/components/contact/DatePicker'
 import ThankYou from '@/components/contact/ThankYou'
-import {formats} from '@/content/services'
+import {formats, occasions} from '@/content/services'
 import {site} from '@/content/site'
 import {isEmail, isPhone} from '@/lib/contact-fields'
 import {takePreset} from '@/lib/quote-preset'
 
 const FORMATS = [...formats.map((f) => f.name), 'Todavía no sé']
-const EMPTY = {formato: '', nombre: '', contacto: '', fecha: '', personas: '', zona: '', mensaje: ''}
+const EMPTY = {ocasion: '', formato: '', nombre: '', contacto: '', fecha: '', personas: '', zona: '', mensaje: ''}
 type Answers = typeof EMPTY
 type Field = keyof Answers
 
 /** Una especia por dato, en el orden de los campos: se enciende al completarlo. */
 const SPICE: Record<Field, string> = {
+  ocasion: 'aji-rojo-abundancia',
   formato: 'aji-rojo-fresco',
   nombre: 'paprika-polvo',
   contacto: 'curcuma-polvo',
@@ -23,6 +24,8 @@ const SPICE: Record<Field, string> = {
   mensaje: 'canela-en-rama',
 }
 const DRAFT_KEY = 'zeta-cotizacion'
+/** El mensaje que escribió un botón de cotizar, para no confundirlo con uno de la persona. */
+const AUTO_KEY = 'zeta-cotizacion-auto'
 const MAX_PEOPLE = 9999
 
 const okContact = (v: string) => isEmail(v.trim()) || isPhone(v.trim())
@@ -59,8 +62,17 @@ export default function QuoteForm() {
       next = {...EMPTY, ...JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? '{}')}
     } catch {}
     const preset = takePreset()
-    if (preset?.formato) next = {...next, formato: preset.formato}
-    if (preset?.mensaje && !next.mensaje.trim()) next = {...next, mensaje: preset.mensaje}
+    if (preset) {
+      if (preset.ocasion) next = {...next, ocasion: preset.ocasion}
+      if (preset.formato) next = {...next, formato: preset.formato}
+      // Vale el último botón que se tocó; lo que escribió la persona no se pisa.
+      try {
+        if (!next.mensaje.trim() || next.mensaje === sessionStorage.getItem(AUTO_KEY)) {
+          next = {...next, mensaje: preset.mensaje ?? ''}
+          sessionStorage.setItem(AUTO_KEY, next.mensaje)
+        }
+      } catch {}
+    }
     setA(next)
     restored.current = true
   }, [])
@@ -91,6 +103,8 @@ export default function QuoteForm() {
   const people = Number(a.personas) || 0
   const setPeople = (n: number) => set('personas', n > 0 ? String(Math.min(MAX_PEOPLE, n)) : '')
 
+  const tipo = [a.ocasion, a.formato].filter(Boolean).join(' · ')
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (status === 'sending') return
@@ -106,7 +120,7 @@ export default function QuoteForm() {
         body: JSON.stringify({
           nombre: a.nombre.trim(),
           contacto: a.contacto.trim(),
-          tipo: a.formato || 'Sin indicar',
+          tipo: tipo || 'Sin indicar',
           lugar: a.zona.trim() || 'Sin indicar',
           fecha: a.fecha ? formatLongDate(a.fecha) : 'Sin definir',
           fechaISO: a.fecha,
@@ -126,7 +140,7 @@ export default function QuoteForm() {
     }
   }
 
-  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={a.formato} />
+  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={tipo} />
 
   const label = 'mb-0 block text-base font-semibold md:mb-1 md:text-[17px]'
   const hint = <span className="font-normal text-soft">(opcional)</span>
@@ -155,6 +169,32 @@ export default function QuoteForm() {
     </div>
   )
 
+  const choices = (key: 'ocasion' | 'formato', title: string, options: readonly string[]) => (
+    // En compu la pregunta va al lado de las opciones, para que el formulario entre en una pantalla.
+    <div role="group" aria-labelledby={`q-${key}`} className="col-span-2 md:flex md:items-center">
+      <span id={`q-${key}`} className={`${label} md:!mb-0 md:w-[190px] md:shrink-0`}>
+        {title}
+      </span>
+      <div className="mt-1.5 flex flex-wrap gap-2 md:mt-0">
+        {options.map((option) => {
+          const on = a[key] === option
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={on}
+              onClick={() => set(key, on ? '' : option)}
+              className={`flex h-11 items-center gap-2.5 border-[1.5px] px-[13px] text-base font-medium transition-colors md:px-3.5 md:text-[17px] ${on ? 'border-oro text-oro' : 'border-white/50 hover:border-paper'}`}
+            >
+              {on && <span aria-hidden className="h-[11px] w-[11px] rounded-full bg-current shadow-[0_0_24px_2px_currentColor]" />}
+              {option}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
   return (
     <main className="on-dark min-h-[100svh] bg-ink text-paper md:grid md:grid-cols-[minmax(220px,29.9vw)_1fr]">
       <div className="relative h-24 overflow-hidden md:h-auto">
@@ -172,27 +212,9 @@ export default function QuoteForm() {
 
       <form ref={form} onSubmit={onSubmit} noValidate className="px-5 pb-6 pt-[18px] md:px-14 md:pb-10 md:pl-12 md:pt-[92px]">
         <h1 className="t-serif mb-3.5 text-[46px] uppercase md:mb-[22px] md:text-[clamp(56px,5.55vw,80px)]">Hagamos algo.</h1>
-        <div className="grid max-w-[1000px] grid-cols-2 gap-x-[18px] gap-y-[15px] md:gap-x-[34px] md:gap-y-[22px]">
-          <fieldset className="col-span-2">
-            <legend className={label}>¿Qué querés hacer?</legend>
-            <div className="mt-1.5 flex flex-wrap gap-2 md:gap-2.5">
-              {FORMATS.map((f) => {
-                const on = a.formato === f
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => set('formato', on ? '' : f)}
-                    className={`flex h-11 items-center gap-2.5 border-[1.5px] px-[13px] text-base font-medium transition-colors md:h-12 md:px-[18px] md:text-[17px] ${on ? 'border-oro text-oro' : 'border-white/50 hover:border-paper'}`}
-                  >
-                    {on && <span aria-hidden className="h-[11px] w-[11px] rounded-full bg-current shadow-[0_0_24px_2px_currentColor]" />}
-                    {f}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
+        <div className="grid max-w-[1000px] grid-cols-2 gap-x-[18px] gap-y-[15px] md:gap-x-[34px] md:gap-y-4">
+          {choices('ocasion', '¿Qué ocasión es?', occasions)}
+          {choices('formato', '¿Cómo te lo imaginás?', FORMATS)}
 
           {text('nombre', 'Tu nombre', {autoComplete: 'name', placeholder: 'Nombre'})}
           {text('contacto', 'WhatsApp o mail', {placeholder: '11 0000 0000'})}

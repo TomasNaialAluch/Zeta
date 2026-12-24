@@ -1,5 +1,9 @@
+import type {Occasion} from '@/content/services'
+
 export type ServicePage = {
   slug: string
+  /** La ocasión que queda marcada al pedir cotización desde la página. */
+  occasion: Occasion
   nav: string
   title: string
   seoTitle: string
@@ -13,7 +17,7 @@ export const faq: [question: string, answer: string, link?: {label: string; href
   ['¿Cuánto sale?', 'Se cotiza según la cantidad de personas, el menú, el lugar y lo que haga falta de servicio. Escribinos con esos datos y te pasamos una propuesta.'],
   ['¿Qué incluye?', 'Diseño del menú, planificación, compra de materia prima, producción, ejecución gastronómica y limpieza del espacio de trabajo. Mozos, vajilla, equipamiento, bebidas y traslado se cotizan aparte, según lo que necesite el evento.'],
   ['¿En qué zonas trabajan?', 'En CABA, Gran Buenos Aires y cualquier parte del país, con coordinación previa. El traslado se cotiza según la ubicación.'],
-  ['¿Cómo reservo la fecha?', 'Respondemos dentro de las 24 horas hábiles. La fecha se confirma con una seña del 50%, según las políticas de cancelación de ZETA.', {label: 'VER TÉRMINOS Y CONDICIONES', href: '/terminos'}],
+  ['¿Cómo reservo la fecha?', 'Respondemos dentro de las 24 horas hábiles. La fecha se confirma con una seña del 50%, según las políticas de cancelación de ZETA.', {label: 'Ver términos y condiciones', href: '/terminos'}],
   ['¿Con cuánta anticipación hay que reservar?', 'Cuanto antes nos escribas, mejor, pero consultanos igual por fechas cercanas.'],
   ['¿Hay un mínimo de personas?', 'No hay un mínimo fijo. Armamos la propuesta según tu evento.'],
   ['¿Se puede adaptar el menú?', 'El menú se conversa antes. Avisanos si hay alergias, restricciones o gente que no come algo, así te decimos qué se puede hacer.'],
@@ -23,6 +27,7 @@ export const faq: [question: string, answer: string, link?: {label: string; href
 export const servicePages: ServicePage[] = [
   {
     slug: 'cenas-privadas',
+    occasion: 'Cena en casa',
     nav: 'Cenas privadas',
     title: 'CENAS PRIVADAS',
     seoTitle: 'Cenas privadas con chef a domicilio en Buenos Aires — ZETA',
@@ -37,6 +42,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'asados-para-eventos',
+    occasion: 'Evento',
     nav: 'Asados para eventos',
     title: 'ASADOS PARA EVENTOS',
     seoTitle: 'Asados y parrillero para eventos en Buenos Aires — ZETA',
@@ -51,6 +57,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'chef-para-cumpleanos',
+    occasion: 'Evento',
     nav: 'Cumpleaños',
     title: 'CHEF PARA CUMPLEAÑOS',
     seoTitle: 'Chef para cumpleaños a domicilio en Buenos Aires — ZETA',
@@ -65,6 +72,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'eventos-de-empresa',
+    occasion: 'Empresa',
     nav: 'Eventos de empresa',
     title: 'EVENTOS DE EMPRESA',
     seoTitle: 'Catering para eventos de empresa en Buenos Aires — ZETA',
