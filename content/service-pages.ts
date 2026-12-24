@@ -1,5 +1,9 @@
+import type {Occasion} from '@/content/services'
+
 export type ServicePage = {
   slug: string
+  /** La ocasión que queda marcada al pedir cotización desde la página. */
+  occasion: Occasion
   nav: string
   title: string
   seoTitle: string
@@ -23,6 +27,7 @@ export const faq: [question: string, answer: string, link?: {label: string; href
 export const servicePages: ServicePage[] = [
   {
     slug: 'cenas-privadas',
+    occasion: 'Cena en casa',
     nav: 'Cenas privadas',
     title: 'CENAS PRIVADAS',
     seoTitle: 'Cenas privadas con chef a domicilio en Buenos Aires — ZETA',
@@ -37,6 +42,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'asados-para-eventos',
+    occasion: 'Evento',
     nav: 'Asados para eventos',
     title: 'ASADOS PARA EVENTOS',
     seoTitle: 'Asados y parrillero para eventos en Buenos Aires — ZETA',
@@ -51,6 +57,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'chef-para-cumpleanos',
+    occasion: 'Evento',
     nav: 'Cumpleaños',
     title: 'CHEF PARA CUMPLEAÑOS',
     seoTitle: 'Chef para cumpleaños a domicilio en Buenos Aires — ZETA',
@@ -65,6 +72,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: 'eventos-de-empresa',
+    occasion: 'Empresa',
     nav: 'Eventos de empresa',
     title: 'EVENTOS DE EMPRESA',
     seoTitle: 'Catering para eventos de empresa en Buenos Aires — ZETA',

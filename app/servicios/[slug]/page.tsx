@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import Photo from '@/components/ui/Photo'
+import QuoteLink from '@/components/ui/QuoteLink'
 import {faq, servicePages} from '@/content/service-pages'
 import {pageMeta} from '@/lib/seo'
 
@@ -45,9 +46,9 @@ export default function ServicePage({params}: Params) {
               </details>
             ))}
           </section>
-          <Link href="/contacto" className="meta mt-12 inline-flex h-14 items-center px-10 bg-ink text-paper hover:opacity-80 transition-opacity">
+          <QuoteLink preset={{ocasion: s.occasion}} className="meta mt-12 inline-flex h-14 items-center px-10 bg-ink text-paper hover:opacity-80 transition-opacity">
             PEDIR COTIZACIÓN →
-          </Link>
+          </QuoteLink>
         </div>
         <div className="md:col-span-6 md:col-start-7">
           {s.photos.map((f) => (

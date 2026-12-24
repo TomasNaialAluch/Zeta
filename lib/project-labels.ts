@@ -1,4 +1,5 @@
 import type {Project} from '@/content/projects'
+import type {QuotePreset} from '@/lib/quote-preset'
 
 const sentence = (s: string) => {
   const t = s.trim().toLocaleLowerCase('es')
@@ -31,4 +32,17 @@ export function projectFacts(p: Project) {
     {label: 'Lugar', value: words(p.place)},
     {label: 'Fecha', value: sentence(p.date)},
   ].filter((f) => f.value && f.value.toLowerCase() !== p.title.trim().toLowerCase())
+}
+
+/** Los trabajos que el inicio pone como ejemplo de un formato (content/services.ts). */
+const RELAXED = ['burga', 'uchi-pp']
+
+/** Lo que queda marcado en el formulario al tocar "Cotizar algo así" en un trabajo. Lo que no se sabe queda sin marcar. */
+export function projectPreset(p: Project): QuotePreset {
+  const type = p.type.toLocaleUpperCase('es')
+  return {
+    mensaje: `Me gustaría algo como ${p.title}.`,
+    ocasion: type.includes('CENA PRIVADA') ? 'Cena en casa' : type.includes('EVENTO') ? 'Evento' : undefined,
+    formato: RELAXED.includes(p.slug) ? 'Descontracturado' : type.includes('PASOS') ? 'Menú por pasos' : undefined,
+  }
 }
