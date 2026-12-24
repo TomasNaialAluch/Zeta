@@ -265,3 +265,4 @@ La clave nunca va al repo ni a un chat.
 - [`README-ANIMACIONES.md`](README-ANIMACIONES.md): plan de las animaciones de especias.
 - [`README-CONTACTO.md`](README-CONTACTO.md): diseño del formulario paso a paso.
 - [`README-SEO.md`](README-SEO.md): detalle de los cambios de SEO. Las instrucciones de merge de ese archivo ya se hicieron.
+- [`.claude/skills/`](.claude/skills): skills de diseño y animación de [Emil Kowalski](https://github.com/emilkowalski/skills) (licencia MIT, versión `82d613b`) para Claude Code. Para saber cuál usar: `/ask-emil`.
