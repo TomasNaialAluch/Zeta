@@ -7,7 +7,7 @@ import {projectSummary} from '@/lib/project-labels'
 export default function ProjectCard({p}: {p: Project}) {
   const photo = p.images?.find((i) => i.src)
   return (
-    <Link href={`/trabajos/${p.slug}`} className="group block min-w-0">
+    <Link href={`/trabajos/${p.slug}`} className="group block min-w-0 [container-type:inline-size]">
       {photo ? (
         <Photo
           img={{...photo, ratio: '4/5'}}
@@ -21,7 +21,7 @@ export default function ProjectCard({p}: {p: Project}) {
           ))}
         </div>
       )}
-      <h3 className="font-serif text-[26px] md:text-[34px] uppercase leading-none mt-3.5 break-words transition-colors group-hover:text-oro">{p.title}</h3>
+      <h3 className="font-serif text-[min(26px,calc(100cqw/var(--letras)/.5))] md:text-[min(34px,calc(100cqw/var(--letras)/.5))] uppercase leading-none mt-3.5 break-words transition-colors group-hover:text-oro">{p.title}</h3>
       <p className="mt-1.5 text-base text-soft md:text-lg">{projectSummary(p)}</p>
     </Link>
   )
