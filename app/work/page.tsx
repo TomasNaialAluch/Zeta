@@ -13,9 +13,9 @@ export const metadata = pageMeta({
 export default async function WorkPage() {
   const projects = await getProjects()
   return (
-    <main className="px-5 md:px-10 pt-28 pb-16">
-      <h1 className="h-xl mb-12">TRABAJOS</h1>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-6 md:gap-y-12">
+    <main className="on-dark bg-ink text-paper px-5 md:px-14 pt-[104px] md:pt-[136px] pb-20 md:pb-28">
+      <h1 className="t-serif text-[clamp(56px,17vw,82px)] uppercase !leading-[.88] md:text-[clamp(84px,9.4vw,150px)] mb-9 text-oro md:mb-14">Trabajos</h1>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-9 md:gap-x-6 md:gap-y-12">
         {projects.map((p) => (
           <ProjectCard key={p.slug} p={p} />
         ))}

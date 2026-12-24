@@ -30,7 +30,7 @@ export function useQuoteFab() {
     const update = () => {
       frame = 0
       const end = document.querySelector('[data-quote-end], footer')
-      const ended = !!end && end.getBoundingClientRect().top < window.innerHeight * 0.85
+      const ended = !!end && end.getBoundingClientRect().top < window.innerHeight - 40
       const past = window.scrollY > window.innerHeight * 0.85 && !ended
       const show = past && !quoteInView()
       setState((prev) => (prev.past === past && prev.show === show ? prev : {past, show}))
