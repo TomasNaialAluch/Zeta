@@ -265,4 +265,6 @@ La clave nunca va al repo ni a un chat.
 - [`README-ANIMACIONES.md`](README-ANIMACIONES.md): plan de las animaciones de especias.
 - [`README-CONTACTO.md`](README-CONTACTO.md): diseño del formulario paso a paso.
 - [`README-SEO.md`](README-SEO.md): detalle de los cambios de SEO. Las instrucciones de merge de ese archivo ya se hicieron.
-- [`.claude/skills/`](.claude/skills): skills de diseño y animación de [Emil Kowalski](https://github.com/emilkowalski/skills) (licencia MIT, versión `82d613b`) para Claude Code. Para saber cuál usar: `/ask-emil`.
+- [`.claude/skills/`](.claude/skills): skills de diseño para Claude Code, copiadas sin cambios (licencia MIT):
+  - 23 de animación e interfaz de [Emil Kowalski](https://github.com/emilkowalski/skills) (versión `82d613b`). Para saber cuál usar: `/ask-emil`.
+  - `design-taste-frontend`, la [Taste Skill de Leonxlnx](https://github.com/Leonxlnx/taste-skill) 2.6.0 (`bada7b7`), en su paquete compacto. Sus scripts necesitan Node 22 o más.
