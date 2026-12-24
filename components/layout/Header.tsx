@@ -1,6 +1,6 @@
 'use client'
 import {useState} from 'react'
-import {usePathname} from 'next/navigation'
+import {usePublicPath} from '@/hooks/usePublicPath'
 import NavLink from '@/components/layout/NavLink'
 import MobileMenu from '@/components/layout/MobileMenu'
 import QuoteFab from '@/components/layout/QuoteFab'
@@ -14,10 +14,10 @@ const BASE = 'fixed top-0 inset-x-0 z-50 flex justify-between items-center px-5 
 const GLASS = 'backdrop-blur-xl backdrop-saturate-150'
 
 export default function Header() {
-  const pathname = usePathname()
+  const pathname = usePublicPath()
   const [menuOpen, setMenuOpen] = useState(false)
   const {scrolled, overDark} = useScrollState()
-  const fab = useQuoteFab() && !menuOpen
+  const quote = useQuoteFab()
   const closeMenu = () => setMenuOpen(false)
 
   // En un trabajo y en la cotización el encabezado se achica a lo que hace falta ahí.
@@ -58,9 +58,9 @@ export default function Header() {
                   <WhatsAppLink className={link}>WhatsApp</WhatsAppLink>
                 </nav>
               )}
-              {/* Cuando aparece el botón flotante, este se retira. */}
+              {/* Pasada la primera pantalla se retira: siguen el flotante o los botones de cada propuesta. */}
               {!menuOpen && (
-                <div className={`transition-[opacity,visibility] duration-300 ${fab ? 'invisible opacity-0' : 'visible opacity-100'}`}>
+                <div className={`transition-[opacity,visibility] duration-300 ${quote.past ? 'invisible opacity-0' : 'visible opacity-100'}`}>
                   <NavLink href="/contacto" className={button}>
                     Cotizar
                   </NavLink>
@@ -73,7 +73,7 @@ export default function Header() {
           </button>
         </div>
       </header>
-      <QuoteFab show={fab} light={isDarkPage(pathname)} />
+      <QuoteFab show={quote.show && !menuOpen} light={isDarkPage(pathname)} />
       {menuOpen && <MobileMenu onNavigate={closeMenu} />}
     </>
   )

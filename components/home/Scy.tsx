@@ -12,7 +12,7 @@ export default function Scy() {
         <h3 className="t-serif mb-[18px] mt-3.5 text-[31px] uppercase md:text-[38px]">{scy.title}</h3>
         <p className="mb-7 max-w-[500px] text-lg md:text-xl">{scy.short}</p>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-          <WhatsAppLink message={scy.whatsapp} className="btn btn-p !px-[18px] md:!px-[26px]">
+          <WhatsAppLink message={scy.whatsapp} className="btn btn-p !px-[min(18px,4.4vw)] md:!px-[26px]">
             Menú de la semana por WhatsApp
           </WhatsAppLink>
           <Link href="/scy" className="py-2 underline decoration-1 underline-offset-4 hover:text-verde">
