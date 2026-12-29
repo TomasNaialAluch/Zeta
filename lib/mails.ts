@@ -1,5 +1,5 @@
 import {site} from '@/content/site'
-import {digits, isEmail, isPhone} from '@/lib/contact-fields'
+import {digits, partesContacto} from '@/lib/contact-fields'
 import {archivoCalendario, fechaLarga, googleCalendarUrl, type Evento} from '@/lib/calendario'
 import {codigoReserva, datosPublicos, diaComanda, diaPedido, estadoReserva, eventoCliente, filasReserva, itemsReserva, linkReserva, type DatosPedido} from '@/lib/reserva'
 import {tarjetaPng} from '@/lib/tarjeta'
@@ -126,9 +126,10 @@ const AVISO_ADJUNTO = 'Para iPhone, Outlook u otro calendario, abrí el archivo 
 export function mailAdmin(to: string, d: DatosPedido, fechaISO: string, uid: string, guardado = true, imagen?: Buffer): Mail {
   const nombre = unaLinea(d.nombre)
   const contacto = d.contacto.trim()
+  const {whatsapp, mail} = partesContacto(contacto)
   const filas: [string, string][] = [
     ['Cliente', nombre],
-    ['Contacto', contacto],
+    ...(whatsapp || mail ? ([['WhatsApp', whatsapp], ['Mail', mail]] as [string, string][]) : ([['Contacto', contacto]] as [string, string][])),
     ['Evento', d.tipo],
     ['Invitados', d.personas],
     ['Zona', d.lugar],
@@ -146,25 +147,25 @@ export function mailAdmin(to: string, d: DatosPedido, fechaISO: string, uid: str
     imagen,
   }
   const botones: Boton[] = []
-  if (isPhone(contacto)) {
+  if (whatsapp) {
     // Los números sin código de país se toman como celulares argentinos.
-    const n = digits(contacto).replace(/^0+/, '')
-    botones.push([`https://wa.me/${n.startsWith('54') || contacto.startsWith('+') ? n : `549${n}`}`, 'Responder por WhatsApp'])
+    const n = digits(whatsapp).replace(/^0+/, '')
+    botones.push([`https://wa.me/${n.startsWith('54') || whatsapp.startsWith('+') ? n : `549${n}`}`, 'Responder por WhatsApp'])
   }
   if (fechaISO) botones.push([googleCalendarUrl(fechaISO, evento), 'Agregar a Google Calendar'])
   botones.push([`${site.url}/admin`, 'Ver en el admin'])
   return {
     to,
-    ...(isEmail(contacto) ? {reply_to: contacto} : {}),
+    ...(mail ? {reply_to: mail} : {}),
     subject: `Nueva reserva: ${nombre}, ${tipo}`.slice(0, 180),
     ...armar({
       asomo: `${tipo}. ${fechaISO ? fechaLarga(fechaISO) : 'Fecha a definir'}. ${contacto}`,
       foto: datosPublicos(d).foto,
       codigo: guardado ? codigoReserva(uid) : '',
       titulo: 'Entró una reserva.',
-      intro: isEmail(contacto) ? 'Si respondés este mail, le llega directo a la persona.' : 'La persona dejó un teléfono, no un mail.',
+      intro: mail ? 'Si respondés este mail, le llega directo a la persona.' : 'La persona dejó un teléfono, no un mail.',
       fechaISO,
-      filas: conDatos.filter(([k]) => ['Cliente', 'Contacto', 'Invitados', 'Zona'].includes(k)),
+      filas: conDatos.filter(([k]) => ['Cliente', 'WhatsApp', 'Mail', 'Contacto', 'Invitados', 'Zona'].includes(k)),
       items: itemsReserva(tipo, d.personas),
       notas: conDatos.filter(([k]) => ['Restricciones', 'Mensaje'].includes(k)).map(([, v]) => v).join('\n'),
       botones,
@@ -179,6 +180,7 @@ export function mailAdmin(to: string, d: DatosPedido, fechaISO: string, uid: str
  * (ver datosPublicos en lib/reserva.ts), para que nadie use a ZETA para mandar publicidad o links.
  */
 export function mailCliente(d: DatosPedido, fechaISO: string, uid: string, guardado = true, imagen?: Buffer): Mail {
+  const {mail} = partesContacto(d.contacto)
   const datos = datosPublicos(d)
   const {nombre} = datos
   const cuando = fechaISO ? fechaLarga(fechaISO).replace(',', '') : ''
@@ -199,7 +201,7 @@ export function mailCliente(d: DatosPedido, fechaISO: string, uid: string, guard
   }
   botones.push([`https://wa.me/${site.whatsapp}`, 'Escribir por WhatsApp'])
   return {
-    to: d.contacto.trim(),
+    to: mail,
     reply_to: site.email,
     subject: `Tu pedido de reserva${guardado ? ` ${codigoReserva(uid)}` : ''}${cuando && ` para el ${cuando}`}`,
     ...armar({
@@ -211,7 +213,7 @@ export function mailCliente(d: DatosPedido, fechaISO: string, uid: string, guard
       intro: `Recibimos tu pedido de reserva${guardado ? ` ${codigoReserva(uid)}` : ''}${cuando && ` para el ${cuando}`}: ${detalle}.`,
       importante: `${fechaISO ? 'la fecha queda reservada recién cuando te la confirmemos. Te' : 'te'} respondemos dentro de las 24 horas hábiles. Si querés cambiar algo, respondé este mail.`,
       fechaISO,
-      filas: [...filasReserva(datos), ['Contacto', d.contacto.trim()]],
+      filas: [...filasReserva(datos), ['Contacto', mail]],
       items: itemsReserva(datos.tipo, datos.personas),
       botones,
       aviso: `${fechaISO && !link ? `${AVISO_ADJUNTO} ` : ''}Si no hiciste este pedido, ignorá este mail.`,
@@ -267,7 +269,8 @@ export async function enviarMails(d: DatosPedido, fechaISO: string, uid: string,
   const admin = process.env.CONTACT_TO
   const from = process.env.MAIL_FROM
   if (!apiKey || !admin) return false
-  const cliente = from && isEmail(d.contacto.trim()) && !/[,;<>"]/.test(d.contacto) && permiteCliente(d.contacto)
+  const {mail} = partesContacto(d.contacto)
+  const cliente = from && mail && !/[,;<>"]/.test(mail) && permiteCliente(mail)
   // La tarjeta que va adentro del evento. Si no se puede armar, los mails salen igual.
   const imagen =
     guardado && fechaISO

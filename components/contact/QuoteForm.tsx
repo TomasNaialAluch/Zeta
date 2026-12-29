@@ -8,7 +8,7 @@ import {isEmail, isPhone} from '@/lib/contact-fields'
 import {takePreset} from '@/lib/quote-preset'
 
 const FORMATS = [...formats.map((f) => f.name), 'Todavía no sé']
-const EMPTY = {ocasion: '', formato: '', nombre: '', contacto: '', fecha: '', personas: '', zona: '', mensaje: ''}
+const EMPTY = {ocasion: '', formato: '', nombre: '', zona: '', whatsapp: '', mail: '', fecha: '', personas: '', mensaje: ''}
 type Answers = typeof EMPTY
 type Field = keyof Answers
 
@@ -17,10 +17,11 @@ const SPICE: Record<Field, string> = {
   ocasion: 'aji-rojo-abundancia',
   formato: 'aji-rojo-fresco',
   nombre: 'paprika-polvo',
-  contacto: 'curcuma-polvo',
+  zona: 'pimientas-mixtas',
+  whatsapp: 'curcuma-polvo',
+  mail: 'aji-seco-rojo',
   fecha: 'morron-amarillo-apilado',
   personas: 'morron-verde',
-  zona: 'pimientas-mixtas',
   mensaje: 'canela-en-rama',
 }
 const DRAFT_KEY = 'zeta-cotizacion'
@@ -28,18 +29,20 @@ const DRAFT_KEY = 'zeta-cotizacion'
 const AUTO_KEY = 'zeta-cotizacion-auto'
 const MAX_PEOPLE = 9999
 
-const okContact = (v: string) => isEmail(v.trim()) || isPhone(v.trim())
-const isDone = (k: Field, a: Answers) => (k === 'contacto' ? okContact(a.contacto) : a[k].trim() !== '')
+const isDone = (k: Field, a: Answers) => (k === 'whatsapp' ? isPhone(a.whatsapp.trim()) : k === 'mail' ? isEmail(a.mail.trim()) : a[k].trim() !== '')
 
 function validate(a: Answers): Partial<Record<Field, string>> {
   const errors: Partial<Record<Field, string>> = {}
   if (!a.nombre.trim()) errors.nombre = 'Necesitamos tu nombre.'
-  if (!a.contacto.trim()) errors.contacto = 'Dejanos un WhatsApp o un mail.'
-  else if (!okContact(a.contacto)) errors.contacto = a.contacto.includes('@') ? 'Revisá el mail.' : 'Revisá el número: parece que faltan o sobran dígitos.'
+  const whatsapp = a.whatsapp.trim()
+  const mail = a.mail.trim()
+  if (!whatsapp && !mail) errors.whatsapp = 'Dejanos un WhatsApp o un mail.'
+  if (whatsapp && !isPhone(whatsapp)) errors.whatsapp = 'Revisá el número: parece que faltan o sobran dígitos.'
+  if (mail && !isEmail(mail)) errors.mail = 'Revisá el mail.'
   return errors
 }
 
-/** Cotización con todos los campos en una pantalla. Obligatorios: nombre y contacto. */
+/** Cotización con todos los campos en una pantalla. Obligatorios: nombre y un WhatsApp o un mail (o los dos). */
 export default function QuoteForm() {
   const [a, setA] = useState<Answers>(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
@@ -52,7 +55,8 @@ export default function QuoteForm() {
 
   const set = (key: Field, value: string) => {
     setA((prev) => ({...prev, [key]: value}))
-    setErrors((prev) => ({...prev, [key]: undefined}))
+    // Con uno de los dos contactos alcanza: al escribir el mail se va el aviso de que faltaba alguno.
+    setErrors((prev) => ({...prev, [key]: undefined, ...(key === 'mail' && !a.whatsapp.trim() ? {whatsapp: undefined} : {})}))
   }
 
   // Borrador (si se recarga no se pierde lo escrito) y lo que ya se eligió en el botón de cotizar.
@@ -120,7 +124,7 @@ export default function QuoteForm() {
         method: 'POST',
         body: JSON.stringify({
           nombre: a.nombre.trim(),
-          contacto: a.contacto.trim(),
+          contacto: [a.whatsapp.trim(), a.mail.trim()].filter(Boolean).join(' / '),
           tipo: tipo || 'Sin indicar',
           lugar: a.zona.trim() || 'Sin indicar',
           fecha: a.fecha ? formatLongDate(a.fecha) : 'Sin definir',
@@ -142,7 +146,7 @@ export default function QuoteForm() {
     }
   }
 
-  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={tipo} id={pedidoId} people={a.personas} porMail={isEmail(a.contacto.trim())} />
+  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={tipo} id={pedidoId} people={a.personas} porMail={isEmail(a.mail.trim())} />
 
   const label = 'mb-0 block text-base font-semibold md:mb-1 md:text-[17px]'
   const hint = <span className="font-normal text-soft">(opcional)</span>
@@ -152,8 +156,8 @@ export default function QuoteForm() {
         {errors[key]}
       </p>
     )
-  const text = (key: 'nombre' | 'contacto' | 'zona', title: string, extra: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <div className={key === 'zona' ? 'col-span-2' : 'col-span-2 md:col-span-1'}>
+  const text = (key: 'nombre' | 'whatsapp' | 'mail' | 'zona', title: React.ReactNode, extra: React.InputHTMLAttributes<HTMLInputElement>, help?: string) => (
+    <div className="col-span-2 md:col-span-1">
       <label htmlFor={`q-${key}`} className={label}>
         {title}
       </label>
@@ -163,11 +167,16 @@ export default function QuoteForm() {
         value={a[key]}
         onChange={(e) => set(key, e.target.value)}
         aria-invalid={!!errors[key]}
-        aria-describedby={errors[key] ? `error-${key}` : undefined}
+        aria-describedby={errors[key] ? `error-${key}` : help ? `ayuda-${key}` : undefined}
         className="q-in scroll-mt-36"
         {...extra}
       />
       {problem(key)}
+      {help && !errors[key] && (
+        <p id={`ayuda-${key}`} className="mt-1.5 text-[15px] text-soft">
+          {help}
+        </p>
+      )}
     </div>
   )
 
@@ -219,7 +228,15 @@ export default function QuoteForm() {
           {choices('formato', '¿Cómo te lo imaginás?', FORMATS)}
 
           {text('nombre', 'Tu nombre', {autoComplete: 'name', placeholder: 'Nombre'})}
-          {text('contacto', 'WhatsApp o mail', {placeholder: '11 0000 0000'})}
+          {text('zona', 'Zona', {placeholder: 'Barrio o localidad'})}
+          {text(
+            'whatsapp',
+            <>
+              WhatsApp <span className="font-normal text-soft">(o mail, o los dos)</span>
+            </>,
+            {type: 'tel', autoComplete: 'tel', placeholder: '11 0000 0000'},
+          )}
+          {text('mail', 'Mail', {type: 'email', autoComplete: 'email', placeholder: 'nombre@mail.com'}, 'Dejanos tu mail y te mandamos el comprobante.')}
 
           <div ref={dateBox} className="relative">
             <span id="q-fecha" className={label}>
@@ -277,8 +294,6 @@ export default function QuoteForm() {
               </div>
             </div>
           </div>
-
-          {text('zona', 'Zona', {placeholder: 'Barrio o localidad'})}
 
           <div className="col-span-2">
             <label htmlFor="q-mensaje" className={label}>
