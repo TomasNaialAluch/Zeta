@@ -281,3 +281,21 @@ Agregar `assets-src/` al `.gitignore` si los archivos son muy pesados (o usar Gi
 - [ ] Spinner ZETA con especias dentro de las letras.
 - [ ] Intro de After Effects exportada (MP4 + WebM + poster) y menor a 4 MB.
 - [ ] Todo respeta `prefers-reduced-motion` y se ve bien en móvil.
+
+---
+
+## ZETA en 3D (rama experimental, three.js)
+
+La portada escribe ZETA con miles de especias modeladas en 3D. Reemplaza a las tiras, que quedan como respaldo para equipos sin 3D.
+
+| Qué cambiar | Dónde |
+| --- | --- |
+| Cantidad de granos, especias sueltas y velocidad de entrada | `GAP`, `LOOSE` y `FORM_S` en `components/home/spice-word/scene.ts` |
+| Qué especias y colores lleva cada letra | `LETTERS` en el mismo archivo |
+| Movimiento: remolino, mouse, toque y scroll | `GRAIN` en el mismo archivo |
+| Forma de cada especia | `components/home/spice-word/geometries.ts` |
+| Lugar que ocupa la palabra | `data-zeta-stage` en `components/home/Hero.tsx` |
+
+- Letras: Z de ajíes y pimienta rosa, E de cúrcuma y azafrán, T de orégano, A de canela, pimienta y anís.
+- Con "reducir movimiento" la palabra aparece armada y responde al mouse, al toque y al scroll.
+- three.js se baja aparte y la escena se pausa cuando la portada no está a la vista. En equipos lentos baja sola la definición.
