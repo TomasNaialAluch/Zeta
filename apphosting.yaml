@@ -6,5 +6,17 @@ runConfig:
   maxInstances: 1
   concurrency: 80
 
-# Mails de las reservas: agregar acá RESEND_API_KEY (secreto), CONTACT_TO y MAIL_FROM.
-# Pasos en README.md, sección 8. Sin ellos, el pedido solo queda en /admin.
+# Mails de las reservas (lib/mails.ts). La clave vive en Secret Manager, nunca acá.
+env:
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+    availability:
+      - RUNTIME
+  - variable: CONTACT_TO
+    value: zetalezcano@gmail.com
+    availability:
+      - RUNTIME
+  - variable: MAIL_FROM
+    value: ZETA <reservas@zetalezcano.com.ar>
+    availability:
+      - RUNTIME

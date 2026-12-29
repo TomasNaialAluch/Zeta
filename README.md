@@ -195,7 +195,7 @@ Tecnologías: Next.js 14 (App Router), React 18, TypeScript, Tailwind, GSAP, Len
 
 ## 8. Pendientes
 
-### Lo más importante: activar los mails de las reservas
+### Mails de las reservas
 
 El código ya está (`lib/mails.ts`, lo llama `app/api/contact/route.ts`). Cada pedido del formulario manda, por [Resend](https://resend.com) (gratis: 100 mails por día):
 
@@ -204,30 +204,16 @@ El código ya está (`lib/mails.ts`, lo llama `app/api/contact/route.ts`). Cada 
 
 Si eligió fecha, los dos llevan un botón de Google Calendar y un archivo `reserva-zeta.ics` para iPhone, Outlook y demás. Si un mail falla, el pedido igual queda en el admin.
 
-Falta activarlo:
+**Cómo está armado** (29/12/2026):
 
-1. Crear la cuenta en https://resend.com/signup **con zetalezcano@gmail.com**.
-2. Domains → Add Domain → `zetalezcano.com.ar`, y cargar los registros DNS que muestra donde se administra el dominio. Sin este paso Resend solo deja enviar a la casilla de la cuenta: **el mail al cliente no sale**.
-3. API Keys → Create API Key (permiso "Sending access").
-4. Guardar la clave como secreto:
+- Cuenta de Resend de **zetalezcano@gmail.com** (entra con Google), con el dominio `zetalezcano.com.ar` verificado.
+- En Cloudflare, para Resend: `TXT resend._domainkey`, `CNAME send`, `CNAME rsend` y `TXT _dmarc`. Si se borran, los mails dejan de salir.
+- La clave está en Secret Manager como `RESEND_API_KEY` y `apphosting.yaml` la toma de ahí junto con `CONTACT_TO` y `MAIL_FROM`. Para cambiarla: crear otra en Resend (permiso "Sending access"), agregarla como versión nueva del secreto y volver a deployar.
+- El sitio necesita permiso para leerla, una sola vez:
 
-   ```powershell
-   firebase apphosting:secrets:set RESEND_API_KEY --project zeta-web-41868
-   ```
-
-5. Recién ahí, agregar en `apphosting.yaml` (si el secreto no existe, la publicación falla):
-
-   ```yaml
-   env:
-     - variable: RESEND_API_KEY
-       secret: RESEND_API_KEY
-     - variable: CONTACT_TO
-       value: zetalezcano@gmail.com
-     - variable: MAIL_FROM
-       value: ZETA <reservas@zetalezcano.com.ar>
-   ```
-
-   y deployar. Sin `MAIL_FROM` sale solo el mail del administrador.
+  ```powershell
+  firebase apphosting:secrets:grantaccess RESEND_API_KEY --backend zeta --project zeta-web-41868
+  ```
 
 Para probar en local, las mismas tres variables van en `.env.local` (no se sube a Git). La clave nunca va al repo ni a un chat.
 
