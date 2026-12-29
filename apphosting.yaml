@@ -6,5 +6,5 @@ runConfig:
   maxInstances: 1
   concurrency: 80
 
-# Para enviar mails reales desde /api/contact, agregar RESEND_API_KEY (secret)
-# y CONTACT_TO. Sin ellos, la consulta solo se registra en el log (modo demo).
+# Mails de las reservas: agregar acá RESEND_API_KEY (secreto), CONTACT_TO y MAIL_FROM.
+# Pasos en README.md, sección 8. Sin ellos, el pedido solo queda en /admin.

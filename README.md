@@ -195,26 +195,27 @@ Tecnologías: Next.js 14 (App Router), React 18, TypeScript, Tailwind, GSAP, Len
 
 ## 8. Pendientes
 
-### Lo más importante: mail al chef cuando entra un pedido
+### Lo más importante: activar los mails de las reservas
 
-Hoy los pedidos **solo aparecen en el admin**. El envío ya está programado en `app/api/contact/route.ts` (usa [Resend](https://resend.com), gratis: 100 mails por día) y falta la clave:
+El código ya está (`lib/mails.ts`, lo llama `app/api/contact/route.ts`). Cada pedido del formulario manda, por [Resend](https://resend.com) (gratis: 100 mails por día):
 
-1. Crear la cuenta en https://resend.com/signup **con zetalezcano@gmail.com** (sin dominio verificado, el plan gratis solo envía a la casilla de la cuenta).
-2. API Keys → Create API Key.
-3. En local: en el archivo `.env.local` (no se sube a Git):
+- **Al administrador** (`CONTACT_TO`): todos los datos. Responder ese mail le escribe directo a la persona.
+- **A quien reservó**, si dejó un mail (si dejó un WhatsApp, no hay a dónde mandarlo): confirmación de que el pedido llegó, con la fecha "a confirmar". No incluye el mensaje ni la zona, para que nadie use el formulario para mandar publicidad a terceros. Tope: 3 por casilla y 40 en total por día.
 
-   ```text
-   CONTACT_TO=zetalezcano@gmail.com
-   RESEND_API_KEY=la_clave
-   ```
+Si eligió fecha, los dos llevan un botón de Google Calendar y un archivo `reserva-zeta.ics` para iPhone, Outlook y demás. Si un mail falla, el pedido igual queda en el admin.
 
-4. En producción: guardar la clave como secreto, con
+Falta activarlo:
+
+1. Crear la cuenta en https://resend.com/signup **con zetalezcano@gmail.com**.
+2. Domains → Add Domain → `zetalezcano.com.ar`, y cargar los registros DNS que muestra donde se administra el dominio. Sin este paso Resend solo deja enviar a la casilla de la cuenta: **el mail al cliente no sale**.
+3. API Keys → Create API Key (permiso "Sending access").
+4. Guardar la clave como secreto:
 
    ```powershell
    firebase apphosting:secrets:set RESEND_API_KEY --project zeta-web-41868
    ```
 
-   agregar en `apphosting.yaml`:
+5. Recién ahí, agregar en `apphosting.yaml` (si el secreto no existe, la publicación falla):
 
    ```yaml
    env:
@@ -222,11 +223,13 @@ Hoy los pedidos **solo aparecen en el admin**. El envío ya está programado en 
        secret: RESEND_API_KEY
      - variable: CONTACT_TO
        value: zetalezcano@gmail.com
+     - variable: MAIL_FROM
+       value: ZETA <reservas@zetalezcano.com.ar>
    ```
 
-   y deployar.
+   y deployar. Sin `MAIL_FROM` sale solo el mail del administrador.
 
-La clave nunca va al repo ni a un chat.
+Para probar en local, las mismas tres variables van en `.env.local` (no se sube a Git). La clave nunca va al repo ni a un chat.
 
 ### Otros
 
