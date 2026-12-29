@@ -15,6 +15,7 @@ import EventosAdmin from '@/components/admin/EventosAdmin'
 import VideosAdmin from '@/components/admin/VideosAdmin'
 import SobreMiAdmin from '@/components/admin/SobreMiAdmin'
 import CalendarioAdmin from '@/components/admin/CalendarioAdmin'
+import {codigoReserva, linkReserva} from '@/lib/reserva'
 
 type Estado = 'nuevo' | 'aceptado' | 'rechazado'
 type Pedido = {
@@ -56,9 +57,9 @@ function eventBody(p: Pedido) {
   return {
     id: eventId(p.id),
     status: 'confirmed',
-    summary: `${p.tipo} — ${p.nombre}`,
+    summary: `${p.nombre}: ${p.tipo}`,
     location: p.lugar || undefined,
-    description: [`Contacto: ${p.contacto}`, `Personas: ${p.personas}`, `Restricciones: ${p.restricciones}`, p.mensaje]
+    description: [`Contacto: ${p.contacto}`, `Personas: ${p.personas}`, `Restricciones: ${p.restricciones}`, p.mensaje, `\nComprobante ${codigoReserva(p.id)}: ${linkReserva(p.id)}`]
       .filter(Boolean)
       .join('\n'),
     start: {date: p.fechaISO},
@@ -291,6 +292,7 @@ export default function AdminPanel() {
             <li key={p.id} className="border border-g2 p-5 md:p-6">
               {p.enCalendario && <p className="meta text-g1 mb-2">EN TU CALENDARIO</p>}
               <h2 className="font-serif text-3xl mb-3">{p.nombre}</h2>
+              <p className="meta -mt-2 mb-3">COMPROBANTE {codigoReserva(p.id)}</p>
               <dl className="divide-y divide-g2 border-y border-g2">
                 {(
                   [

@@ -200,9 +200,11 @@ Tecnologías: Next.js 14 (App Router), React 18, TypeScript, Tailwind, GSAP, Len
 El código ya está (`lib/mails.ts`, lo llama `app/api/contact/route.ts`). Cada pedido del formulario manda, por [Resend](https://resend.com) (gratis: 100 mails por día):
 
 - **Al administrador** (`CONTACT_TO`): todos los datos. Responder ese mail le escribe directo a la persona.
-- **A quien reservó**, si dejó un mail (si dejó un WhatsApp, no hay a dónde mandarlo): confirmación de que el pedido llegó, con la fecha "a confirmar". No incluye el mensaje ni la zona, para que nadie use el formulario para mandar publicidad a terceros. Tope: 3 por casilla y 40 en total por día.
+- **A quien reservó**, si dejó un mail (si dejó un WhatsApp, no hay a dónde mandarlo): un comprobante de que el pedido llegó, con número, datos y la fecha "a confirmar". No incluye el mensaje, y el nombre y la zona solo si parecen eso, para que nadie use el formulario para mandar publicidad a terceros. Tope: 3 por casilla y 40 en total por día.
 
 Si eligió fecha, los dos llevan un botón de Google Calendar y un archivo `reserva-zeta.ics` para iPhone, Outlook y demás. Si un mail falla, el pedido igual queda en el admin.
+
+**El comprobante** (`lib/reserva.ts`, `lib/tarjeta.tsx`): vive en `/reserva/<id>`, con un id al azar, sin indexar, y no muestra el contacto ni el mensaje. Al aceptar el pedido en el admin pasa a "Fecha confirmada"; al rechazarlo o borrarlo, deja de existir. La tarjeta va como imagen adentro del `.ics`; Google Calendar no acepta imágenes desde un link, así que ahí el evento lleva el enlace al comprobante. Las fotos de los mails están en `public/mails`: si se borran, los mails ya enviados se quedan sin fotos.
 
 **Cómo está armado** (29/12/2026):
 

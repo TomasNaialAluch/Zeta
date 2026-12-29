@@ -1,6 +1,9 @@
+import {randomUUID} from 'crypto'
 import {pedidos} from '@/lib/firebase-admin'
 import {esLocal, escribir, leer} from '@/lib/dev-store'
-import {enviarMails, fechaValida, type DatosPedido} from '@/lib/mails'
+import {fechaValida} from '@/lib/calendario'
+import {enviarMails} from '@/lib/mails'
+import type {DatosPedido} from '@/lib/reserva'
 
 const FIELDS = ['nombre', 'contacto', 'tipo', 'lugar', 'fecha', 'personas', 'mensaje', 'restricciones'] as const
 
@@ -14,7 +17,7 @@ export async function POST(request: Request) {
   const fechaISO = fechaValida(raw.fechaISO)
 
   let saved = false
-  let id = `Local${Date.now()}`
+  let id = randomUUID().replace(/-/g, '').slice(0, 20)
   try {
     const pedido = {...data, fechaISO, estado: 'nuevo', enCalendario: false, creado: new Date().toISOString()}
     if (esLocal) {
@@ -27,10 +30,10 @@ export async function POST(request: Request) {
   }
 
   // Si falla un mail, el pedido ya quedó guardado en el admin.
-  const mailed = await enviarMails(data, fechaISO, id)
+  const mailed = await enviarMails(data, fechaISO, id, saved)
 
   if (!saved) console.log('CONSULTA', data)
   // En desarrollo no hay credenciales: la consola alcanza. En producción, si no quedó en ningún lado, se avisa.
   const ok = saved || mailed || process.env.NODE_ENV !== 'production'
-  return Response.json({ok}, {status: ok ? 200 : 502})
+  return Response.json({ok, ...(saved ? {id} : {})}, {status: ok ? 200 : 502})
 }

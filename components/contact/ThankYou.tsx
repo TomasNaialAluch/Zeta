@@ -2,7 +2,8 @@
 import {useEffect, useRef, useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {gsap} from 'gsap'
-import {site} from '@/content/site'
+import {googleCalendarUrl} from '@/lib/calendario'
+import {eventoCliente} from '@/lib/reserva'
 
 /** Mismas tiras de especias del Hero, en orden de arcoíris. */
 const SPICES = [
@@ -61,21 +62,7 @@ const RESET = {
  * giro, cartas, protagonista, clics), sin repetir hasta haber pasado por todas. Con tocar la pantalla
  * (o Esc) se vuelve al inicio. Encima, siempre, "Gracias." y el aviso del envío a ZETA.
  */
-/** Link para anotar la fecha pedida (día completo) en el Google Calendar de quien consulta. */
-function calendarUrl(iso: string, type: string) {
-  const end = new Date(`${iso}T00:00:00Z`)
-  end.setUTCDate(end.getUTCDate() + 1)
-  const day = (s: string) => s.replace(/-/g, '')
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: `${type || 'Evento'} con ZETA (a confirmar)`,
-    dates: `${day(iso)}/${day(end.toISOString().slice(0, 10))}`,
-    details: `Fecha pedida a ZETA, pendiente de confirmación. ${site.url}`,
-  })
-  return `https://calendar.google.com/calendar/render?${params}`
-}
-
-export default function ThankYou({name, date, type}: {name: string; date?: string; type?: string}) {
+export default function ThankYou({name, date, type, id}: {name: string; date?: string; type?: string; id?: string}) {
   const root = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(0)
   const router = useRouter()
@@ -499,7 +486,7 @@ export default function ThankYou({name, date, type}: {name: string; date?: strin
         {date && (
           <a
             data-text
-            href={calendarUrl(date, type ?? '')}
+            href={googleCalendarUrl(date, eventoCliente({nombre: name, tipo: type || 'Evento'}, id))}
             target="_blank"
             rel="noopener noreferrer"
             onPointerDown={(e) => e.nativeEvent.stopPropagation()}
