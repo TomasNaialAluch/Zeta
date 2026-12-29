@@ -72,7 +72,9 @@ export function archivoCalendario(iso: string, uid: string, e: Evento, ahora = n
     ]
       .map(plegar)
       // La tarjeta va adentro del evento, como adjunto. Google Calendar no la toma: para eso está el link.
-      .concat(e.imagen ? adjuntar(e.imagen) : [], 'END:VEVENT', 'END:VCALENDAR')
+      .concat(e.imagen ? adjuntar(e.imagen) : [])
+      // Aviso a las 9 de la mañana del día anterior (el evento dura todo el día: empieza a las 0).
+      .concat('BEGIN:VALARM', 'ACTION:DISPLAY', plegar(`DESCRIPTION:${icsTexto(e.titulo)}`), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR')
       .join('\r\n') + '\r\n'
   )
 }

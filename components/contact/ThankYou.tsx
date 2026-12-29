@@ -64,19 +64,28 @@ const RESET = {
  * (o Esc) se vuelve al inicio. Encima, siempre, "Gracias.", el aviso del mail y la
  * comanda, que cae colgada de un riel de metal (la misma que llega por mail).
  */
+/**
+ * El calendario de cada aparato, con un solo toque y otro para guardar: en iPhone y iPad se abre el evento (.ics)
+ * en Calendario; en el resto, Google Calendar con todo escrito. Tocando la comanda están las dos opciones.
+ */
+// Un iPad se presenta como Mac, pero con pantalla táctil.
+const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+const calendario = ({name, date, type, id}: DatosComanda) =>
+  id && esIOS() ? `/reserva/${id}/calendario` : googleCalendarUrl(date!, eventoCliente({nombre: name, tipo: type || 'Evento'}, id))
+
 /** El contenedor vuelve al inicio con cualquier toque: estos botones quedan afuera. */
 function Boton({href, children}: {href: string; children: string}) {
   return (
     <a
       data-text
       href={href}
-      target="_blank"
+      target={href.startsWith('/') ? undefined : '_blank'} // el .ics se abre encima, sin dejar una pestaña vacía
       rel="noopener noreferrer"
       onPointerDown={(e) => e.nativeEvent.stopPropagation()}
       ref={(el) => {
         if (el) el.onpointerdown = (e) => e.stopPropagation()
       }}
-      className="meta pointer-events-auto mt-5 px-6 py-3 border border-paper rounded-full bg-paper font-semibold text-ink hover:opacity-85 transition-opacity"
+      className="meta pointer-events-auto mt-5 px-7 py-3.5 !text-[13px] border border-paper rounded-full bg-paper font-semibold text-ink hover:opacity-85 transition-opacity"
     >
       {children}
     </a>
@@ -84,7 +93,7 @@ function Boton({href, children}: {href: string; children: string}) {
 }
 
 export default function ThankYou({porMail, ...datos}: DatosComanda & {porMail?: boolean}) {
-  const {name, date, type, id} = datos
+  const {name, date} = datos
   const root = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(0)
   const router = useRouter()
@@ -513,7 +522,7 @@ export default function ThankYou({porMail, ...datos}: DatosComanda & {porMail?: 
         </h2>
         <p
           data-text
-          className="mt-4 max-w-3xl font-serif text-2xl md:text-4xl [@media(max-height:740px)]:hidden"
+          className="mt-4 max-w-3xl font-serif text-2xl md:text-4xl [@media(max-height:800px)]:hidden"
           style={{textShadow: '0 2px 24px rgba(0,0,0,.8)'}}
         >
           {name ? `${name}, ` : ''}todo lo que nos contaste <em>ya está en ZETA.</em>
@@ -528,8 +537,7 @@ export default function ThankYou({porMail, ...datos}: DatosComanda & {porMail?: 
           </p>
         )}
         <ComandaMini {...datos} />
-        {date && id && <Boton href={`/reserva/${id}`}>VER MI COMPROBANTE</Boton>}
-        {date && !id && <Boton href={googleCalendarUrl(date, eventoCliente({nombre: name, tipo: type || 'Evento'}))}>AGREGAR A MI GOOGLE CALENDAR</Boton>}
+        {date && <Boton href={calendario(datos)}>AGREGAR AL CALENDARIO</Boton>}
       </div>
 
       <p

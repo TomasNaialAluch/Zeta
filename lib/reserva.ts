@@ -70,7 +70,9 @@ export const eventoCliente = (r: {nombre: string; tipo: string; confirmada?: boo
   titulo: `ZETA, ${r.tipo}${r.nombre ? `, reserva de ${r.nombre}` : ''}${r.confirmada ? '' : ' (a confirmar)'}`,
   detalle: [
     r.confirmada ? 'Fecha confirmada por ZETA.' : 'Fecha pedida a ZETA, pendiente de confirmación.',
-    ...(id ? [`Pedido ${codigoReserva(id)}`, '', 'Ver el comprobante:'] : []),
+    '',
+    'ZETA, Damián Lezcano. Chef privado para cenas y eventos.',
+    ...(id ? [site.url, '', `Pedido ${codigoReserva(id)}`, 'Ver el comprobante:'] : []),
   ].join('\n'),
   link: id ? linkReserva(id) : site.url,
 })
