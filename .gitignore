@@ -29,8 +29,11 @@ assets-src/especias/
 .dev-data/
 .next-dev/
 
-# Claude Code
-.claude/
+# Claude Code (solo se comparten las skills del proyecto)
+.claude/*
+!.claude/skills/
+# borradores que genera la skill design-taste-frontend
+.taste-skill/
 
 # After Effects: temporales del script
 assets-src/ae/_*.txt

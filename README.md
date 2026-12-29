@@ -258,3 +258,6 @@ Para probar en local, las mismas tres variables van en `.env.local` (no se sube 
 - [`README-ANIMACIONES.md`](README-ANIMACIONES.md): plan de las animaciones de especias.
 - [`README-CONTACTO.md`](README-CONTACTO.md): diseño del formulario en tira (hoy apagado).
 - [`README-SEO.md`](README-SEO.md): detalle de los cambios de SEO. Las instrucciones de merge de ese archivo ya se hicieron.
+- [`.claude/skills/`](.claude/skills): skills de diseño para Claude Code, copiadas sin cambios (licencia MIT):
+  - 23 de animación e interfaz de [Emil Kowalski](https://github.com/emilkowalski/skills) (versión `82d613b`). Para saber cuál usar: `/ask-emil`.
+  - `design-taste-frontend`, la [Taste Skill de Leonxlnx](https://github.com/Leonxlnx/taste-skill) 2.6.0 (`bada7b7`), en su paquete compacto. Sus scripts necesitan Node 22 o más.
