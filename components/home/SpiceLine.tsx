@@ -6,7 +6,8 @@ import {useEffect, useRef} from 'react'
  * uno (`data-spice-bar`), baja por el margen y cruza entre bloque y bloque. Ese cruce los divide y,
  * a la vez, los une: ahí se mezclan la especia del que termina y la del que empieza.
  *
- * Se va volcando a medida que se baja por la página. Va dentro de un contenedor `relative`, encima
+ * Se va volcando a medida que se baja por la página y, al pasar junto a cada título
+ * (`data-spice-title`), lo pinta de su color (ver `.spice-title` en globals.css). Va dentro de un contenedor `relative`, encima
  * de los bloques (`data-spice-block`, con el número de fila de la especia en la hoja de granos).
  * La hoja sale de assets-src/granos-especias.py.
  */
@@ -18,6 +19,8 @@ const MAX_PIXELS = 9e6 // tope del lienzo, para no gastar memoria de más en pan
 
 type Point = {x: number; y: number}
 type Grain = Point & {at: number; size: number; angle: number; row: number; col: number; alpha: number}
+/** Un chorro de granos: el recorrido principal o un brazo del cruce, que sale cuando el principal llega a `start`. */
+type Stream = {start: number; end: number; head: number; drawn: number; grains: Grain[]}
 
 /** Azar con semilla: la línea queda igual cada vez que se vuelve a dibujar. */
 function seeded(seed: number) {
@@ -40,10 +43,10 @@ export default function SpiceLine() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const sheet = new Image()
 
-    let grains: Grain[] = []
+    let main: Stream = {start: 0, end: 0, head: 0, drawn: 0, grains: []}
+    let arms: Stream[] = []
     let track: {at: number; y: number}[] = []
-    let head = 0 // hasta dónde se volcó, en px de recorrido
-    let drawn = 0
+    let titles: {el: HTMLElement; at: number}[] = []
     let frame = 0
     let last = 0
     let layout = ''
@@ -54,11 +57,13 @@ export default function SpiceLine() {
       const blocks = Array.from(root.querySelectorAll<HTMLElement>('[data-spice-block]')).map((el) => {
         const block = el.getBoundingClientRect()
         const bar = el.querySelector('[data-spice-bar]')!.getBoundingClientRect()
+        const title = el.querySelector('[data-spice-title]')!.getBoundingClientRect()
         const column = el.querySelector('[data-spice-column]')!.getBoundingClientRect()
         return {
           row: Number(el.dataset.spiceBlock),
           top: block.top - box.top,
           bottom: block.bottom - box.top,
+          title: {top: title.top - box.top, middle: (title.top + title.bottom) / 2 - box.top},
           bar: {x: bar.left - box.left + 6, top: bar.top - box.top, bottom: bar.bottom - box.top},
           margin: column.left - box.left + (bar.left - column.left) / 2,
         }
@@ -69,14 +74,18 @@ export default function SpiceLine() {
 
       const random = seeded(29)
       const normal = () => (random() + random() + random() + random() - 2) * 1.1
-      grains = []
+      const old: (Stream | undefined)[] = [main, ...arms] // al cambiar el tamaño no se pierde lo ya volcado
+      const stream = (start: number): Stream => ({start, end: 0, head: 0, drawn: 0, grains: []})
+      main = stream(0)
+      arms = []
+      let into = main
       track = []
       const fine = box.width < 768 ? 0.72 : 1 // en celular el margen es angosto
       let at = 0
       let from: Point | null = null
 
       const drop = (x: number, y: number, when: number, row: number, spread: number, big: boolean) =>
-        grains.push({
+        into.grains.push({
           x: x + normal() * spread * fine,
           y: y + normal() * spread * fine,
           at: when,
@@ -118,10 +127,9 @@ export default function SpiceLine() {
       blocks.forEach((block, i) => {
         const {row, bar, margin} = block
         const own = () => row
-        if (from) {
-          pour({x: margin, y: bar.top - 34}, own)
-          shift({x: bar.x, y: bar.top + 28}, own)
-        } else from = {x: bar.x, y: bar.top}
+        from ??= {x: margin, y: block.title.top}
+        pour({x: margin, y: bar.top - 34}, own)
+        shift({x: bar.x, y: bar.top + 28}, own)
         const following = blocks[i + 1]
         if (!following) {
           pour({x: bar.x, y: bar.bottom}, own)
@@ -145,46 +153,54 @@ export default function SpiceLine() {
             {x: following.margin - side * r * 0.4, y},
             {x: following.margin, y: y + r * 0.4},
           ])
-          for (let x = 0; x < box.width; x++) {
-            const before = (margin - x) * side
-            const after = (x - following.margin) * side
-            const out = Math.max(before, after)
-            if (out < 0) continue
-            const when = before > 0 ? enter + before : at + after
-            sprinkle(x, y, when, () => (before > 0 ? row : following.row), 1)
-          }
+          // Los brazos siguen el cruce hasta los dos bordes de la pantalla.
+          arms.push((into = stream(enter)))
+          for (let x = margin; x >= 0 && x <= box.width; x -= side) sprinkle(x, y, Math.abs(x - margin), own, 1)
+          arms.push((into = stream(at - r * 2)))
+          for (let x = following.margin; x >= 0 && x <= box.width; x += side) sprinkle(x, y, Math.abs(x - following.margin), () => following.row, 1)
+          into = main
         } else {
           pour({x: margin, y}, own)
-          for (let x = 0; x < box.width; x++) sprinkle(x, y, enter + Math.abs(x - margin), () => blend(x / box.width), 1)
+          arms.push((into = stream(enter)))
+          for (let x = 0; x < box.width; x++) sprinkle(x, y, Math.abs(x - margin), () => blend(x / box.width), 1)
+          into = main
           pour({x: margin, y: y + 1}, own)
         }
       })
-      grains.sort((a, b) => a.at - b.at)
+      ;[main, ...arms].forEach((one, i) => {
+        one.grains.sort((a, b) => a.at - b.at)
+        one.end = one.grains[one.grains.length - 1]?.at ?? 0
+        if (old[i]?.end) one.head = (old[i].head / old[i].end) * one.end
+      })
+      titles = Array.from(root.querySelectorAll<HTMLElement>('[data-spice-title]')).map((el, i) => ({
+        el,
+        at: track.find((point) => point.y >= blocks[i].title.middle)?.at ?? 0,
+      }))
 
       const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (box.width * box.height)))
       canvas.width = Math.round(box.width * scale)
       canvas.height = Math.round(box.height * scale)
-      drawn = 0
       return true
     }
 
     function paint() {
+      for (const {el, at} of titles) if (main.head > 0 && main.head >= at) el.dataset.painted = ''
       const scale = canvas.width / root.clientWidth
-      for (; drawn < grains.length && grains[drawn].at <= head; drawn++) {
-        const {x, y, size, angle, row, col, alpha} = grains[drawn]
-        const cos = Math.cos(angle) * scale
-        const sin = Math.sin(angle) * scale
-        ctx!.setTransform(cos, sin, -sin, cos, x * scale, y * scale)
-        ctx!.globalAlpha = alpha
-        ctx!.drawImage(sheet, col * CELL, row * CELL, CELL, CELL, -size / 2, -size / 2, size, size)
-      }
+      for (const one of [main, ...arms])
+        for (; one.drawn < one.grains.length && one.grains[one.drawn].at <= one.head; one.drawn++) {
+          const {x, y, size, angle, row, col, alpha} = one.grains[one.drawn]
+          const cos = Math.cos(angle) * scale
+          const sin = Math.sin(angle) * scale
+          ctx!.setTransform(cos, sin, -sin, cos, x * scale, y * scale)
+          ctx!.globalAlpha = alpha
+          ctx!.drawImage(sheet, col * CELL, row * CELL, CELL, CELL, -size / 2, -size / 2, size, size)
+        }
     }
 
     /** Hasta dónde tiene que llegar la línea según lo que se ve en pantalla. */
     function target() {
-      const limit = window.innerHeight * 0.82 - root.getBoundingClientRect().top
-      const end = grains.length ? grains[grains.length - 1].at : 0
-      if (still || !track.length || limit >= track[track.length - 1].y) return limit > 0 || still ? end : 0
+      const limit = window.innerHeight * 0.74 - root.getBoundingClientRect().top
+      if (still || !track.length || limit >= track[track.length - 1].y) return limit > 0 || still ? main.end : 0
       let low = 0
       let high = track.length
       while (low < high) {
@@ -197,13 +213,19 @@ export default function SpiceLine() {
 
     function tick(now: number) {
       frame = 0
-      const goal = target()
-      if (goal <= head) return
       const elapsed = Math.min(0.05, (now - last) / 1000 || 0.016)
       last = now
-      head = still ? goal : Math.min(goal, head + Math.max(700, (goal - head) * 3.5) * elapsed)
+      let moving = false
+      const advance = (one: Stream, goal: number) => {
+        if (goal <= one.head) return
+        one.head = still ? goal : Math.min(goal, one.head + Math.max(700, (goal - one.head) * 3.5) * elapsed)
+        moving = true
+      }
+      advance(main, target())
+      for (const arm of arms) if (main.head >= arm.start) advance(arm, arm.end)
+      if (!moving) return
       paint()
-      if (head < goal) frame = requestAnimationFrame(tick)
+      frame = requestAnimationFrame(tick)
     }
     const wake = () => {
       if (frame) return
@@ -221,9 +243,11 @@ export default function SpiceLine() {
       observer.observe(root)
       window.addEventListener('scroll', wake, {passive: true})
     }
+    // Sin granos no hay línea: los títulos quedan pintados igual.
+    sheet.onerror = () => root.querySelectorAll<HTMLElement>('[data-spice-title]').forEach((el) => (el.dataset.painted = ''))
     sheet.src = SHEET
     return () => {
-      sheet.onload = null
+      sheet.onload = sheet.onerror = null
       observer.disconnect()
       window.removeEventListener('scroll', wake)
       cancelAnimationFrame(frame)
