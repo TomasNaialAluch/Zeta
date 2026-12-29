@@ -42,20 +42,28 @@ export type Reserva = ReturnType<typeof datosPublicos> & {id: string; fechaISO: 
 export const diaPedido = (creado: string | Date) =>
   new Date(creado).toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires'})
 
-/** Los renglones del comprobante: los mismos en el mail y en la imagen. */
-export const filasReserva = (r: Pick<Reserva, 'nombreCompleto' | 'tipo' | 'personas' | 'zona' | 'pedida'>) =>
+/** Los renglones de la comanda: los mismos en el mail y en la imagen. */
+export const filasReserva = (r: Pick<Reserva, 'nombreCompleto' | 'personas' | 'zona'>) =>
   (
     [
-      ['Reserva de', r.nombreCompleto],
-      ['Evento', r.tipo],
+      ['Cliente', r.nombreCompleto],
       ['Invitados', r.personas],
       ['Zona', r.zona],
-      ['Pedido el', r.pedida],
     ] as [string, string][]
   ).filter(([, v]) => v)
 
+/** Lo pedido, como en una comanda: "1 Cena en casa", "12 Menú por pasos" (el formato, uno por invitado). */
+export const itemsReserva = (tipo: string, personas: string): [string, string][] =>
+  tipo.split(' · ').map((t) => [formats.some((f) => f.name === t) && /^\d+$/.test(personas) ? personas : '1', t])
+
+/** "DOM 14 MARZO" */
+export function diaComanda(iso: string) {
+  const parte = (o: Intl.DateTimeFormatOptions) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-AR', {...o, timeZone: 'UTC'})
+  return `${parte({weekday: 'short'}).replace('.', '')} ${parte({day: 'numeric'})} ${parte({month: 'long'})}`.toUpperCase()
+}
+
 export const estadoReserva = (r: {confirmada: boolean; fechaISO: string}) =>
-  r.confirmada ? 'Fecha confirmada' : r.fechaISO ? 'Fecha a confirmar por ZETA' : 'Fecha a definir'
+  r.confirmada ? {texto: 'Fecha confirmada', sello: 'sello-confirmada.png'} : r.fechaISO ? {texto: 'Fecha a confirmar', sello: 'sello-confirmar.png'} : {texto: 'Fecha a definir', sello: 'sello-definir.png'}
 
 /** El evento que queda en el calendario de quien reservó. */
 export const eventoCliente = (r: {nombre: string; tipo: string; confirmada?: boolean}, id?: string): Evento => ({

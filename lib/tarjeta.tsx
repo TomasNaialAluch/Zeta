@@ -1,58 +1,63 @@
 import {readFile} from 'fs/promises'
 import path from 'path'
 import {ImageResponse} from 'next/og'
-import {codigoReserva, estadoReserva, filasReserva, type Reserva} from '@/lib/reserva'
+import {codigoReserva, diaComanda, estadoReserva, filasReserva, itemsReserva, type Reserva} from '@/lib/reserva'
 
 // next.config.js incluye esta carpeta en el servidor (outputFileTracingIncludes).
 const archivo = (nombre: string) => readFile(path.join(process.cwd(), 'public/mails', nombre))
-const foto = async (nombre: string) => `data:image/jpeg;base64,${(await archivo(nombre)).toString('base64')}`
+const foto = async (nombre: string) => `data:image/${nombre.endsWith('png') ? 'png' : 'jpeg'};base64,${(await archivo(nombre)).toString('base64')}`
 
-export const TARJETA = {width: 720, height: 1110}
-const ANCHO = 656
+export const TARJETA = {width: 720, height: 1190}
+const BORDE = 43 // 6%, igual que las imágenes de arriba y de abajo (assets-src/mails.py)
 
-/** El comprobante como imagen (PNG): el mismo que se ve en el mail (ver tarjeta() en lib/mails.ts). */
+/** El comprobante como imagen (PNG): la misma comanda que se ve en el mail (ver comanda() en lib/mails.ts). */
 export async function tarjetaPng(r: Reserva) {
-  const [fuente, arriba, especias] = await Promise.all([archivo('InstrumentSerif-Regular.ttf'), foto(r.foto), foto('especias.jpg')])
-  const parte = (o: Intl.DateTimeFormatOptions) => new Date(`${r.fechaISO}T12:00:00Z`).toLocaleDateString('es-AR', {...o, timeZone: 'UTC'})
-  const muesca = {position: 'absolute', top: -18, width: 36, height: 36, borderRadius: 18, background: '#0E0E0E'} as const
+  const estado = estadoReserva(r)
+  const [normal, negrita, riel, picos, sello] = await Promise.all([
+    archivo('CourierPrime-Regular.ttf'),
+    archivo('CourierPrime-Bold.ttf'),
+    foto(r.foto),
+    foto('picos.png'),
+    foto(estado.sello),
+  ])
+  const corte = <div style={{display: 'flex', borderTop: '4px dashed #0E0E0E', margin: '22px 0'}} />
   const imagen = new ImageResponse(
     (
-      <div style={{width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#0E0E0E', padding: 32, fontFamily: 'Serif', color: '#0E0E0E'}}>
-        <div style={{display: 'flex', position: 'relative', height: 330, overflow: 'hidden'}}>
-          <img src={arriba} width={ANCHO} height={416} alt="" style={{position: 'absolute', left: 0, top: -24}} />
-          <div style={{position: 'absolute', display: 'flex', left: 0, top: 0, width: ANCHO, height: 330, backgroundImage: 'linear-gradient(to top, rgba(14,14,14,.85), rgba(14,14,14,0) 75%)'}} />
-          <div style={{position: 'absolute', display: 'flex', left: 34, bottom: 14, fontSize: 118, lineHeight: 0.9, color: '#F5C04C'}}>ZETA</div>
-        </div>
-        <div style={{display: 'flex', flexDirection: 'column', flex: 1, background: '#F4F1EB'}}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '22px 34px 20px'}}>
-            <div style={{fontSize: 34}}>Comprobante de pedido</div>
-            <div style={{fontSize: 34}}>{codigoReserva(r.id)}</div>
-          </div>
-          <div style={{display: 'flex', position: 'relative', height: 0, borderTop: '3px dashed #9b958b', margin: '0 26px'}}>
-            <div style={{...muesca, left: -44}} />
-            <div style={{...muesca, right: -44}} />
-          </div>
-          <div style={{display: 'flex', alignItems: 'center', padding: '20px 34px 12px'}}>
-            <div style={{fontSize: 160, lineHeight: 0.95, marginRight: 28}}>{parte({day: 'numeric'})}</div>
-            <div style={{display: 'flex', flexDirection: 'column', fontSize: 40, lineHeight: 1.1}}>
-              <div>{parte({weekday: 'long'})}</div>
-              <div>{`${parte({month: 'long'})} ${parte({year: 'numeric'})}`}</div>
-              <div style={{marginTop: 10, padding: '5px 14px 7px', fontSize: 26, background: r.confirmada ? '#2C3B1C' : '#0E0E0E', color: '#F4F1EB', alignSelf: 'flex-start'}}>{estadoReserva(r)}</div>
+      <div style={{width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#0E0E0E', fontFamily: 'Mono', color: '#0E0E0E', fontSize: 28}}>
+        <img src={riel} width={720} height={372} alt="" />
+        <div style={{display: 'flex', flexDirection: 'column', flex: 1, margin: `0 ${BORDE}px`, padding: '22px 48px 0', background: '#FBF9F4', position: 'relative'}}>
+          <div style={{display: 'flex', justifyContent: 'center'}}>{`Comanda ${codigoReserva(r.id)}`}</div>
+          {corte}
+          <div style={{display: 'flex', fontSize: 50, fontWeight: 700}}>{diaComanda(r.fechaISO)}</div>
+          <div style={{display: 'flex'}}>{r.fechaISO.slice(0, 4)}</div>
+          {corte}
+          {filasReserva(r).map(([k, v]) => (
+            <div key={k} style={{display: 'flex', justifyContent: 'space-between', padding: '4px 0'}}>
+              <div style={{display: 'flex', width: 180}}>{k}</div>
+              <div style={{display: 'flex', flex: 1, justifyContent: 'flex-end', textAlign: 'right', fontWeight: 700}}>{v}</div>
             </div>
-          </div>
-          <div style={{display: 'flex', flexDirection: 'column', padding: '0 34px'}}>
-            {filasReserva(r).map(([k, v]) => (
-              <div key={k} style={{display: 'flex', borderTop: '1px solid #c9c4ba', padding: '9px 0 11px', fontSize: 30, lineHeight: 1.15}}>
-                <div style={{width: 160, color: '#5c574f'}}>{k}</div>
-                <div style={{display: 'flex', flex: 1}}>{v}</div>
-              </div>
-            ))}
-          </div>
+          ))}
+          {corte}
+          {itemsReserva(r.tipo, r.personas).map(([n, t]) => (
+            <div key={t} style={{display: 'flex', padding: '4px 0', fontSize: 31, fontWeight: 700}}>
+              <div style={{display: 'flex', minWidth: 58, marginRight: 14}}>{n}</div>
+              <div style={{display: 'flex', flex: 1}}>{t}</div>
+            </div>
+          ))}
+          {corte}
+          <div style={{display: 'flex', fontSize: 26}}>{r.pedida && `Pedido el ${r.pedida}`}</div>
+          <img src={sello} width={300} height={126} alt="" style={{position: 'absolute', right: 34, bottom: 0}} />
         </div>
-        <img src={especias} width={ANCHO} height={82} alt="" />
+        <img src={picos} width={720} height={22} alt="" style={{marginBottom: 24}} />
       </div>
     ),
-    {...TARJETA, fonts: [{name: 'Serif', data: fuente, weight: 400}]},
+    {
+      ...TARJETA,
+      fonts: [
+        {name: 'Mono', data: normal, weight: 400},
+        {name: 'Mono', data: negrita, weight: 700},
+      ],
+    },
   )
   return Buffer.from(await imagen.arrayBuffer())
 }

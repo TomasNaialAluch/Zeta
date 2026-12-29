@@ -204,7 +204,7 @@ El código ya está (`lib/mails.ts`, lo llama `app/api/contact/route.ts`). Cada 
 
 Si eligió fecha, los dos llevan un botón de Google Calendar y un archivo `reserva-zeta.ics` para iPhone, Outlook y demás. Si un mail falla, el pedido igual queda en el admin.
 
-**El comprobante** (`lib/reserva.ts`, `lib/tarjeta.tsx`): vive en `/reserva/<id>`, con un id al azar, sin indexar, y no muestra el contacto ni el mensaje. Al aceptar el pedido en el admin pasa a "Fecha confirmada"; al rechazarlo o borrarlo, deja de existir. La tarjeta va como imagen adentro del `.ics`; Google Calendar no acepta imágenes desde un link, así que ahí el evento lleva el enlace al comprobante. Las fotos de los mails están en `public/mails`: si se borran, los mails ya enviados se quedan sin fotos.
+**El comprobante** (`lib/reserva.ts`, `lib/tarjeta.tsx`) es una comanda de cocina y vive en `/reserva/<id>`, con un id al azar, sin indexar, y no muestra el contacto ni el mensaje. Al aceptar el pedido en el admin pasa a "Fecha confirmada"; al rechazarlo o borrarlo, deja de existir. La tarjeta va como imagen adentro del `.ics`; Google Calendar no acepta imágenes desde un link, así que ahí el evento lleva el enlace al comprobante. Las imágenes están en `public/mails` y se arman con `python3 assets-src/mails.py`: si se borran, los mails ya enviados se quedan sin fotos.
 
 **Cómo está armado** (29/12/2026):
 
