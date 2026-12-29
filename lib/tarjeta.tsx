@@ -5,7 +5,7 @@ import {codigoReserva, diaComanda, estadoReserva, filasReserva, itemsReserva, ty
 
 // next.config.js incluye esta carpeta en el servidor (outputFileTracingIncludes). Nunca una de public/: si el build
 // ya trae public/, App Hosting no copia el resto y la web queda sin fotos ni videos.
-const archivo = (nombre: string) => readFile(path.join(process.cwd(), 'assets-src/tarjeta', nombre))
+const archivo = (nombre: string) => readFile(path.join(process.cwd(), 'recursos/tarjeta', nombre))
 const foto = async (nombre: string) => `data:image/${nombre.endsWith('png') ? 'png' : 'jpeg'};base64,${(await archivo(nombre)).toString('base64')}`
 
 export const TARJETA = {width: 720, height: 1190}

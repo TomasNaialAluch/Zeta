@@ -68,4 +68,4 @@ sello('FECHA\nCONFIRMADA', VERDE, 'sello-confirmada.png')
 
 # El servidor lee su propia copia, fuera de public/ (ver lib/tarjeta.tsx).
 import shutil
-shutil.copytree('public/mails', 'assets-src/tarjeta', dirs_exist_ok=True)
+shutil.copytree('public/mails', 'recursos/tarjeta', dirs_exist_ok=True)
