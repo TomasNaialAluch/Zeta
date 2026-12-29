@@ -245,6 +245,14 @@ Alternativa 100 % código: Z y letras animadas con **Framer Motion** y el vórti
 
 ---
 
+## 4. Líneas de especias en "Cómo puede ser"
+
+`components/home/SpiceLine.tsx` dibuja en un lienzo una sola línea continua de granos: acompaña el ejemplo de cada formato, baja por el margen y cruza al siguiente. En el cruce se mezclan las dos especias. Cada color de título tiene la suya: cúrcuma (oro), ají molido (rojo) y orégano (verde). Se vuelca al bajar por la página; con "reducir movimiento" aparece completa.
+
+Los granos salen de las fotos del banco: `python3 assets-src/granos-especias.py` genera `public/especias/granos.webp`. Si la hoja no carga, queda la barra lisa de color.
+
+---
+
 ## Flujo de trabajo recomendado
 
 1. **Banco de especias** (Photoshop) — sección 0.
