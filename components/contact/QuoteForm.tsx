@@ -142,7 +142,7 @@ export default function QuoteForm() {
     }
   }
 
-  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={tipo} id={pedidoId} porMail={isEmail(a.contacto.trim())} />
+  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={tipo} id={pedidoId} people={a.personas} porMail={isEmail(a.contacto.trim())} />
 
   const label = 'mb-0 block text-base font-semibold md:mb-1 md:text-[17px]'
   const hint = <span className="font-normal text-soft">(opcional)</span>

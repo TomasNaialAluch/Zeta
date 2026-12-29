@@ -2,6 +2,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {gsap} from 'gsap'
+import ComandaMini, {type DatosComanda} from '@/components/contact/ComandaMini'
 import {googleCalendarUrl} from '@/lib/calendario'
 import {eventoCliente} from '@/lib/reserva'
 
@@ -60,7 +61,8 @@ const RESET = {
  *  9–15 s  "clics": cada tanto un rectángulo se agranda como si lo tocaran.
  * Después nunca se queda quieta: encadena escenas al azar (ola, lluvia, cinta, reflector,
  * giro, cartas, protagonista, clics), sin repetir hasta haber pasado por todas. Con tocar la pantalla
- * (o Esc) se vuelve al inicio. Encima, siempre, "Gracias." y el aviso del envío a ZETA.
+ * (o Esc) se vuelve al inicio. Encima, siempre, "Gracias.", el aviso del mail y la
+ * comanda, que cae colgada de un riel de metal (la misma que llega por mail).
  */
 /** El contenedor vuelve al inicio con cualquier toque: estos botones quedan afuera. */
 function Boton({href, children}: {href: string; children: string}) {
@@ -74,14 +76,15 @@ function Boton({href, children}: {href: string; children: string}) {
       ref={(el) => {
         if (el) el.onpointerdown = (e) => e.stopPropagation()
       }}
-      className="meta pointer-events-auto mt-8 px-6 py-3 border border-paper rounded-full bg-paper font-semibold text-ink hover:opacity-85 transition-opacity"
+      className="meta pointer-events-auto mt-5 px-6 py-3 border border-paper rounded-full bg-paper font-semibold text-ink hover:opacity-85 transition-opacity"
     >
       {children}
     </a>
   )
 }
 
-export default function ThankYou({name, date, type, id, porMail}: {name: string; date?: string; type?: string; id?: string; porMail?: boolean}) {
+export default function ThankYou({porMail, ...datos}: DatosComanda & {porMail?: boolean}) {
+  const {name, date, type, id} = datos
   const root = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(0)
   const router = useRouter()
@@ -131,8 +134,15 @@ export default function ThankYou({name, date, type, id, porMail}: {name: string;
 
       gsap.set(stage, {rotation: -9, transformOrigin: '50% 50%'})
       gsap.set(tiles, {autoAlpha: 0})
+      // Sin un valor de partida, el primer cambio de brillo arranca de cero y la pantalla se pone negra un instante.
+      gsap.set([stage, tiles], {filter: 'brightness(1) saturate(1)'})
       gsap.set(text, {autoAlpha: 0, y: 30})
       gsap.set([veil, hint], {autoAlpha: 0})
+      const riel = host.querySelector('[data-riel]')
+      const papel = host.querySelector('[data-papel]')
+      const sello = host.querySelector('[data-sello]')
+      gsap.set([riel, sello], {autoAlpha: 0})
+      gsap.set(papel, {yPercent: -115})
 
       /* Un "clic": anillo + el rectángulo se agranda como si lo tocaran y vuelve. */
       const click = () => {
@@ -198,6 +208,15 @@ export default function ThankYou({name, date, type, id, porMail}: {name: string;
         // Texto: aparece enseguida y se queda para siempre.
         tl.to(veil, {autoAlpha: 1, duration: 1.6, ease: 'power1.out'}, 0.8)
         tl.to(text, {autoAlpha: 1, y: 0, duration: 1.4, ease: 'power3.out', stagger: 0.5}, 1)
+
+        // La comanda: entra el riel de metal, cae el papel, se balancea y se estampa el sello.
+        if (soft) tl.set(papel, {yPercent: 0}, 0).fromTo(papel, {autoAlpha: 0}, {autoAlpha: 1, duration: 0.8}, 2.8).to([riel, sello], {autoAlpha: 1, duration: 0.8}, 2.8)
+        else {
+          tl.fromTo(riel, {autoAlpha: 1, x: -W}, {x: 0, duration: 0.7, ease: 'power3.out', immediateRender: false}, 2.8)
+          tl.to(papel, {yPercent: 0, duration: 0.95, ease: 'bounce.out'}, 3.5)
+          tl.fromTo(papel, {rotation: 0}, {keyframes: {rotation: [0, 2.4, -1.6, 0.8, 0]}, duration: 1.5, ease: 'sine.inOut', immediateRender: false}, 3.75)
+          tl.fromTo(sello, {autoAlpha: 0, scale: 2.4}, {autoAlpha: 1, scale: 1, duration: 0.28, ease: 'power3.in', immediateRender: false}, 5.1)
+        }
         tl.to(hint, {autoAlpha: 1, duration: 1}, GRACE_MS / 1000 + 1)
         return tl
       }
@@ -488,26 +507,27 @@ export default function ThankYou({name, date, type, id, porMail}: {name: string;
         <h2
           data-text
           className="font-serif leading-[.85] tracking-tight"
-          style={{fontSize: 'clamp(4.5rem, 21vw, 19rem)', textShadow: '0 4px 40px rgba(0,0,0,.6)'}}
+          style={{fontSize: 'clamp(4rem, min(21vw, 21vh), 19rem)', textShadow: '0 4px 40px rgba(0,0,0,.6)'}}
         >
           Gracias.
         </h2>
         <p
           data-text
-          className="font-serif text-2xl md:text-4xl mt-6 md:mt-8 max-w-3xl"
+          className="mt-4 max-w-3xl font-serif text-2xl md:text-4xl [@media(max-height:740px)]:hidden"
           style={{textShadow: '0 2px 24px rgba(0,0,0,.8)'}}
         >
           {name ? `${name}, ` : ''}todo lo que nos contaste <em>ya está en ZETA.</em>
         </p>
         {porMail ? (
-          <p data-text className="mt-6 max-w-xl bg-ink/90 px-5 py-4 text-lg leading-snug md:text-xl">
-            Revisá tu mail: te mandamos el comprobante. Si no está en la bandeja principal, <b className="text-oro">buscalo en Promociones</b> o en spam.
+          <p data-text className="mt-4 max-w-xl bg-ink/90 px-4 py-3 text-[17px] leading-snug md:text-xl">
+            Te mandamos esta comanda por mail. Si no la ves, <b className="text-oro">buscala en Promociones</b> o en spam.
           </p>
         ) : (
           <p data-text className="meta mt-5" style={{textShadow: '0 2px 16px rgba(0,0,0,.9)'}}>
             Te escribimos pronto.
           </p>
         )}
+        <ComandaMini {...datos} />
         {date && id && <Boton href={`/reserva/${id}`}>VER MI COMPROBANTE</Boton>}
         {date && !id && <Boton href={googleCalendarUrl(date, eventoCliente({nombre: name, tipo: type || 'Evento'}))}>AGREGAR A MI GOOGLE CALENDAR</Boton>}
       </div>

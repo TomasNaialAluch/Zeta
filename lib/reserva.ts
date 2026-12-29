@@ -54,7 +54,7 @@ export const filasReserva = (r: Pick<Reserva, 'nombreCompleto' | 'personas' | 'z
 
 /** Lo pedido, como en una comanda: "1 Cena en casa", "12 Menú por pasos" (el formato, uno por invitado). */
 export const itemsReserva = (tipo: string, personas: string): [string, string][] =>
-  tipo.split(' · ').map((t) => [formats.some((f) => f.name === t) && /^\d+$/.test(personas) ? personas : '1', t])
+  tipo.split(' · ').map((t) => t === 'Todavía no sé' ? ['-', 'Formato a definir'] : [formats.some((f) => f.name === t) && /^\d+$/.test(personas) ? personas : '1', t])
 
 /** "DOM 14 MARZO" */
 export function diaComanda(iso: string) {
