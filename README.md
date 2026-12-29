@@ -265,5 +265,6 @@ La clave nunca va al repo ni a un chat.
 ## Otros documentos
 
 - [`README-ANIMACIONES.md`](README-ANIMACIONES.md): plan de las animaciones de especias.
+- [`README-LINEAS-ESPECIAS.md`](README-LINEAS-ESPECIAS.md): la línea de especias que divide, une y pinta los formatos del inicio.
 - [`README-CONTACTO.md`](README-CONTACTO.md): diseño del formulario en tira (hoy apagado).
 - [`README-SEO.md`](README-SEO.md): detalle de los cambios de SEO. Las instrucciones de merge de ese archivo ya se hicieron.
