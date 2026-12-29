@@ -22,6 +22,7 @@ type Contenido = {
   foto: string
   titulo: string
   intro: string
+  importante?: string
   fechaISO: string
   codigo: string
   filas: [string, string][]
@@ -83,14 +84,14 @@ ${ancha('picos.png')}</table>`
 }
 
 function armar(c: Contenido) {
-  const {titulo, intro, filas, items, notas, botones, aviso} = c
+  const {titulo, intro, importante, filas, items, notas, botones, aviso} = c
   const pie: Boton[] = [
     [site.url, 'zetalezcano.com.ar'],
     [`https://instagram.com/${site.ig}`, `@${site.ig}`],
     [`mailto:${site.email}`, site.email],
   ]
   const texto = [
-    'ZETA', '', titulo, '', intro, '',
+    'ZETA', '', titulo, '', intro, '', importante ? `Importante: ${importante}` : '', '',
     `Comanda ${c.codigo}`.trim(),
     c.fechaISO ? fechaLarga(c.fechaISO) : '', estadoReserva({fechaISO: c.fechaISO, confirmada: false}).texto, '',
     ...filas.map(([k, v]) => `${k}: ${v}`), '',
@@ -110,7 +111,7 @@ function armar(c: Contenido) {
 <table ${TABLA} bgcolor="${TINTA}" style="background:${TINTA}"><tr><td align="center">
 <table ${TABLA} style="max-width:600px;background:${TINTA}" bgcolor="${TINTA}">
 ${fila(`<a href="${site.url}" style="text-decoration:none"><img src="${img('zeta.png')}" width="84" alt="ZETA" style="display:block;border:0;font:400 38px/40px ${SERIF};color:${ORO}"></a>`, '26px 28px 22px')}
-${fila(`<h1 class="t" style="margin:0;font:400 58px/60px ${SERIF};color:${CLARO}">${html(titulo)}</h1><p style="margin:16px 0 0;font:400 18px/28px ${SANS};color:${CLARO}">${html(intro)}</p>`, '8px 28px 28px')}
+${fila(`<h1 class="t" style="margin:0;font:400 58px/60px ${SERIF};color:${CLARO}">${html(titulo)}</h1><p style="margin:16px 0 0;font:400 18px/28px ${SANS};color:${CLARO}">${html(intro).replace(/Z-\w{6}/, '<span style="white-space:nowrap">$&</span>')}</p>${importante ? `<p style="margin:18px 0 0;padding:2px 0 2px 16px;border-left:3px solid ${ORO};font:400 18px/28px ${SANS};color:${CLARO}"><b style="color:${ORO}">Importante:</b> ${html(importante)}</p>` : ''}`, '8px 28px 28px')}
 ${fila(comanda(c), '0 28px 28px')}
 ${fila(`<table ${TABLA}>${botones.map(boton).join('')}</table>${aviso ? `<p style="margin:10px 0 0;font:400 15px/23px ${SANS};color:${SUAVE}">${html(aviso)}</p>` : ''}`, '0 28px 30px')}
 ${fila(`<p style="margin:0;padding-top:26px;border-top:1px solid #3a352f;font:400 24px/28px ${SERIF};color:${CLARO}">ZETA, Damián Lezcano</p><p style="margin:8px 0 0;font:400 15px/26px ${SANS};color:${SUAVE}">Chef privado para cenas y eventos en Buenos Aires<br>${pie.map(([href, t]) => `<a href="${href}" style="color:${SUAVE};text-decoration:underline">${t}</a>`).join(' &nbsp; ')}</p>`, '0 28px 44px')}
@@ -180,6 +181,15 @@ export function mailAdmin(to: string, d: DatosPedido, fechaISO: string, uid: str
 export function mailCliente(d: DatosPedido, fechaISO: string, uid: string, guardado = true, imagen?: Buffer): Mail {
   const datos = datosPublicos(d)
   const {nombre} = datos
+  const cuando = fechaISO ? fechaLarga(fechaISO).replace(',', '') : ''
+  const [primero, ...resto] = datos.tipo.split(' · ')
+  const detalle = [
+    [primero, ...resto.map((t) => t.toLowerCase())].join(', ').replace(/^./, (c) => c.toLowerCase()),
+    datos.personas && `para ${datos.personas} ${datos.personas === '1' ? 'invitado' : 'invitados'}`,
+    datos.zona && `en ${datos.zona}`,
+  ]
+    .filter(Boolean)
+    .join(', ')
   const link = guardado ? linkReserva(uid) : undefined
   const evento = {...eventoCliente(datos, guardado ? uid : undefined), imagen}
   const botones: Boton[] = []
@@ -191,13 +201,15 @@ export function mailCliente(d: DatosPedido, fechaISO: string, uid: string, guard
   return {
     to: d.contacto.trim(),
     reply_to: site.email,
-    subject: nombre ? `${nombre}, recibimos tu reserva` : 'Recibimos tu reserva',
+    subject: `Tu pedido de reserva${guardado ? ` ${codigoReserva(uid)}` : ''}${cuando && ` para el ${cuando}`}`,
     ...armar({
       asomo: 'Te respondemos dentro de las 24 horas hábiles para confirmar la fecha.',
       foto: datos.foto,
       codigo: guardado ? codigoReserva(uid) : '',
       titulo: nombre ? `Gracias, ${nombre}.` : 'Gracias.',
-      intro: 'Recibimos tu pedido. Te respondemos dentro de las 24 horas hábiles. La fecha queda reservada recién cuando te la confirmemos.',
+      // La reserva también en una oración: la entiende una persona, un lector de pantalla y el filtro de Gmail.
+      intro: `Recibimos tu pedido de reserva${guardado ? ` ${codigoReserva(uid)}` : ''}${cuando && ` para el ${cuando}`}: ${detalle}.`,
+      importante: `${fechaISO ? 'la fecha queda reservada recién cuando te la confirmemos. Te' : 'te'} respondemos dentro de las 24 horas hábiles. Si querés cambiar algo, respondé este mail.`,
       fechaISO,
       filas: [...filasReserva(datos), ['Contacto', d.contacto.trim()]],
       items: itemsReserva(datos.tipo, datos.personas),

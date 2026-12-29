@@ -62,7 +62,26 @@ const RESET = {
  * giro, cartas, protagonista, clics), sin repetir hasta haber pasado por todas. Con tocar la pantalla
  * (o Esc) se vuelve al inicio. Encima, siempre, "Gracias." y el aviso del envío a ZETA.
  */
-export default function ThankYou({name, date, type, id}: {name: string; date?: string; type?: string; id?: string}) {
+/** El contenedor vuelve al inicio con cualquier toque: estos botones quedan afuera. */
+function Boton({href, children}: {href: string; children: string}) {
+  return (
+    <a
+      data-text
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onPointerDown={(e) => e.nativeEvent.stopPropagation()}
+      ref={(el) => {
+        if (el) el.onpointerdown = (e) => e.stopPropagation()
+      }}
+      className="meta pointer-events-auto mt-8 px-6 py-3 border border-paper rounded-full bg-paper font-semibold text-ink hover:opacity-85 transition-opacity"
+    >
+      {children}
+    </a>
+  )
+}
+
+export default function ThankYou({name, date, type, id, porMail}: {name: string; date?: string; type?: string; id?: string; porMail?: boolean}) {
   const root = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(0)
   const router = useRouter()
@@ -480,25 +499,17 @@ export default function ThankYou({name, date, type, id}: {name: string; date?: s
         >
           {name ? `${name}, ` : ''}todo lo que nos contaste <em>ya está en ZETA.</em>
         </p>
-        <p data-text className="meta mt-5" style={{textShadow: '0 2px 16px rgba(0,0,0,.9)'}}>
-          Te escribimos pronto.
-        </p>
-        {date && (
-          <a
-            data-text
-            href={googleCalendarUrl(date, eventoCliente({nombre: name, tipo: type || 'Evento'}, id))}
-            target="_blank"
-            rel="noopener noreferrer"
-            onPointerDown={(e) => e.nativeEvent.stopPropagation()}
-            ref={(el) => {
-              // El contenedor vuelve al inicio con cualquier toque: este botón queda afuera.
-              if (el) el.onpointerdown = (e) => e.stopPropagation()
-            }}
-            className="meta pointer-events-auto mt-8 px-6 py-3 border border-paper rounded-full bg-ink/60 hover:bg-paper hover:text-ink transition-colors"
-          >
-            AGREGAR A MI GOOGLE CALENDAR
-          </a>
+        {porMail ? (
+          <p data-text className="mt-6 max-w-xl bg-ink/90 px-5 py-4 text-lg leading-snug md:text-xl">
+            Revisá tu mail: te mandamos el comprobante. Si no está en la bandeja principal, <b className="text-oro">buscalo en Promociones</b> o en spam.
+          </p>
+        ) : (
+          <p data-text className="meta mt-5" style={{textShadow: '0 2px 16px rgba(0,0,0,.9)'}}>
+            Te escribimos pronto.
+          </p>
         )}
+        {date && id && <Boton href={`/reserva/${id}`}>VER MI COMPROBANTE</Boton>}
+        {date && !id && <Boton href={googleCalendarUrl(date, eventoCliente({nombre: name, tipo: type || 'Evento'}))}>AGREGAR A MI GOOGLE CALENDAR</Boton>}
       </div>
 
       <p
