@@ -127,7 +127,7 @@ git push
 | `/` | `app/page.tsx` | Video de presentación al entrar (una vez por sesión, con botón Omitir), portada con las especias, servicios, formatos, cómo contratar, trabajos (con la rueda del costado), SCY |
 | `/trabajos` y `/trabajos/<slug>` | `app/work/` | Eventos realizados |
 | `/sobre-mi` | `app/about/` | Sobre el chef |
-| `/contacto` | `app/contact/` | Formulario en una sola pantalla: cada dato completado enciende una especia. Obligatorios: nombre y un WhatsApp o mail. La versión anterior, en tira, está guardada y apagada: [cómo prenderla](components/contact/tira/README.md) |
+| `/contacto` | `app/contact/` | Formulario en una sola pantalla: cada dato completado enciende una especia. Obligatorios: nombre y un WhatsApp o un mail (o los dos). Si hay mail, sale el mail de la reserva. La versión anterior, en tira, está guardada y apagada: [cómo prenderla](components/contact/tira/README.md) |
 | `/scy` | `app/scy/` | SCY, las viandas: unidad aparte, con WhatsApp para el menú semanal |
 | `/terminos` | `app/terms/` | Términos y condiciones de contratación |
 | `/servicios/<slug>` | `app/servicios/` | Cenas privadas, asados, eventos de empresa, cumpleaños |

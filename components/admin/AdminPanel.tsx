@@ -15,6 +15,7 @@ import EventosAdmin from '@/components/admin/EventosAdmin'
 import VideosAdmin from '@/components/admin/VideosAdmin'
 import SobreMiAdmin from '@/components/admin/SobreMiAdmin'
 import CalendarioAdmin from '@/components/admin/CalendarioAdmin'
+import {partesContacto} from '@/lib/contact-fields'
 import {codigoReserva, linkReserva} from '@/lib/reserva'
 
 type Estado = 'nuevo' | 'aceptado' | 'rechazado'
@@ -32,6 +33,13 @@ type Pedido = {
   estado: Estado
   enCalendario: boolean
   creado: string
+}
+
+/** WhatsApp y mail por separado. Un contacto que no se reconoce se muestra tal cual. */
+const contactoAdmin = (contacto: string): [string, string][] => {
+  const {whatsapp, mail} = partesContacto(contacto)
+  const filas: [string, string][] = [['WHATSAPP', whatsapp], ['MAIL', mail]]
+  return whatsapp || mail ? filas.filter(([, v]) => v) : [['CONTACTO', contacto]]
 }
 
 const recibido = (iso: string) =>
@@ -296,7 +304,7 @@ export default function AdminPanel() {
               <dl className="divide-y divide-g2 border-y border-g2">
                 {(
                   [
-                    ['CONTACTO', p.contacto],
+                    ...contactoAdmin(p.contacto),
                     ['EVENTO', p.tipo],
                     ['LUGAR', p.lugar],
                     ['FECHA', p.fecha],
