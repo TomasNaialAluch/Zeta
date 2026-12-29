@@ -45,6 +45,7 @@ export default function QuoteForm() {
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
   const [calendar, setCalendar] = useState(false)
+  const [pedidoId, setPedidoId] = useState<string>()
   const restored = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   const dateBox = useRef<HTMLDivElement>(null)
@@ -130,6 +131,7 @@ export default function QuoteForm() {
         }),
       })
       if (response.ok) {
+        setPedidoId((await response.json().catch(() => null))?.id)
         try {
           sessionStorage.removeItem(DRAFT_KEY)
         } catch {}
@@ -140,7 +142,7 @@ export default function QuoteForm() {
     }
   }
 
-  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={tipo} />
+  if (status === 'ok') return <ThankYou name={a.nombre.trim().split(' ')[0]} date={a.fecha} type={tipo} id={pedidoId} people={a.personas} porMail={isEmail(a.contacto.trim())} />
 
   const label = 'mb-0 block text-base font-semibold md:mb-1 md:text-[17px]'
   const hint = <span className="font-normal text-soft">(opcional)</span>

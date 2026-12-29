@@ -1,7 +1,10 @@
+import {randomUUID} from 'crypto'
 import {pedidos} from '@/lib/firebase-admin'
 import {esLocal, escribir, leer} from '@/lib/dev-store'
+import {fechaValida} from '@/lib/calendario'
+import {enviarMails} from '@/lib/mails'
+import type {DatosPedido} from '@/lib/reserva'
 
-const RESEND_URL = 'https://api.resend.com/emails'
 const FIELDS = ['nombre', 'contacto', 'tipo', 'lugar', 'fecha', 'personas', 'mensaje', 'restricciones'] as const
 
 export async function POST(request: Request) {
@@ -10,41 +13,27 @@ export async function POST(request: Request) {
     return Response.json({ok: false, error: 'Faltan datos obligatorios'}, {status: 400})
   }
   // Solo los campos conocidos, con largo acotado.
-  const data = Object.fromEntries(FIELDS.map((k) => [k, String(raw[k] ?? '').slice(0, 2000)]))
-  const fechaISO = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.fechaISO ?? '')) ? String(raw.fechaISO) : ''
+  const data = Object.fromEntries(FIELDS.map((k) => [k, String(raw[k] ?? '').slice(0, 2000)])) as DatosPedido
+  const fechaISO = fechaValida(raw.fechaISO)
 
   let saved = false
+  let id = randomUUID().replace(/-/g, '').slice(0, 20)
   try {
     const pedido = {...data, fechaISO, estado: 'nuevo', enCalendario: false, creado: new Date().toISOString()}
     if (esLocal) {
       const items = await leer<object[]>('pedidos.json', [])
-      await escribir('pedidos.json', [{id: `Local${Date.now()}`, ...pedido}, ...items])
-    } else await pedidos().add(pedido)
+      await escribir('pedidos.json', [{id, ...pedido}, ...items])
+    } else id = (await pedidos().add(pedido)).id
     saved = true
   } catch (error) {
     console.error('No se pudo guardar el pedido', error)
   }
 
-  let mailed = false
-  const apiKey = process.env.RESEND_API_KEY
-  const to = process.env.CONTACT_TO
-  if (apiKey && to) {
-    mailed = await fetch(RESEND_URL, {
-      method: 'POST',
-      headers: {Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        from: 'ZETA <onboarding@resend.dev>',
-        to,
-        subject: `Consulta — ${data.tipo} — ${data.nombre}`,
-        text: Object.entries(data)
-          .map(([key, value]) => `${key}: ${value}`)
-          .join('\n'),
-      }),
-    }).then((r) => r.ok, () => false)
-  }
+  // Si falla un mail, el pedido ya quedó guardado en el admin.
+  const mailed = await enviarMails(data, fechaISO, id, saved)
 
   if (!saved) console.log('CONSULTA', data)
   // En desarrollo no hay credenciales: la consola alcanza. En producción, si no quedó en ningún lado, se avisa.
   const ok = saved || mailed || process.env.NODE_ENV !== 'production'
-  return Response.json({ok}, {status: ok ? 200 : 502})
+  return Response.json({ok, ...(saved ? {id} : {})}, {status: ok ? 200 : 502})
 }

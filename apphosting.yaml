@@ -6,5 +6,17 @@ runConfig:
   maxInstances: 1
   concurrency: 80
 
-# Para enviar mails reales desde /api/contact, agregar RESEND_API_KEY (secret)
-# y CONTACT_TO. Sin ellos, la consulta solo se registra en el log (modo demo).
+# Mails de las reservas (lib/mails.ts). La clave vive en Secret Manager, nunca acá.
+env:
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+    availability:
+      - RUNTIME
+  - variable: CONTACT_TO
+    value: zetalezcano@gmail.com
+    availability:
+      - RUNTIME
+  - variable: MAIL_FROM
+    value: ZETA <reservas@zetalezcano.com.ar>
+    availability:
+      - RUNTIME
