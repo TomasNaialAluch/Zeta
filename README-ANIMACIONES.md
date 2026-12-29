@@ -245,6 +245,12 @@ Alternativa 100 % código: Z y letras animadas con **Framer Motion** y el vórti
 
 ---
 
+## 4. Líneas de especias en "Cómo puede ser"
+
+Una línea de granos que divide, une y pinta los formatos del inicio. Está explicada en [README-LINEAS-ESPECIAS.md](README-LINEAS-ESPECIAS.md).
+
+---
+
 ## Flujo de trabajo recomendado
 
 1. **Banco de especias** (Photoshop) — sección 0.
