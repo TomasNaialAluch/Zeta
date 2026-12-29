@@ -7,7 +7,7 @@ import QuoteLink from '@/components/ui/QuoteLink'
 import {videoProject} from '@/content/experience'
 import {projectMore, projectTexts} from '@/content/project-texts'
 import {SPICES} from '@/content/spices'
-import {projectFacts} from '@/lib/project-labels'
+import {projectFacts, projectPreset} from '@/lib/project-labels'
 import {getProjects} from '@/lib/projects-store'
 import {projectMeta} from '@/lib/seo'
 import {getVideos} from '@/lib/videos-store'
@@ -70,7 +70,7 @@ export default async function ProjectPage({params}: Params) {
           {motto && <p className="mb-3.5 max-w-[560px] font-serif text-2xl italic leading-tight md:mb-5 md:text-[28px]">{motto}</p>}
           {lead && <p className="mb-[18px] max-w-[560px] text-[17px] md:mb-[26px] md:text-xl">{lead}</p>}
           <div className="flex gap-3.5">
-            <QuoteLink preset={{mensaje: `Me gustaría algo como ${project.title}.`}} className="btn btn-p flex-1 !px-2 md:flex-none md:!px-[26px]">
+            <QuoteLink preset={projectPreset(project)} className="btn btn-p flex-1 !px-2 md:flex-none md:!px-[26px]">
               Cotizar algo así
             </QuoteLink>
             {video && <ProjectVideo src={video.src} poster={video.poster} title={video.title} />}

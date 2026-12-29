@@ -1,6 +1,6 @@
 'use client'
 import {useEffect, useState} from 'react'
-import {usePathname} from 'next/navigation'
+import {usePublicPath} from '@/hooks/usePublicPath'
 import {isDarkPage} from '@/content/navigation'
 
 const SCROLL_THRESHOLD_PX = 40
@@ -38,7 +38,7 @@ function isDarkBelow(headerHeight: number): boolean {
  */
 export function useScrollState() {
   const [scrolled, setScrolled] = useState(false)
-  const pathname = usePathname()
+  const pathname = usePublicPath()
   const [overDark, setOverDark] = useState(isDarkPage(pathname)) // valor de arranque, hasta poder mirar la página
 
   useEffect(() => {

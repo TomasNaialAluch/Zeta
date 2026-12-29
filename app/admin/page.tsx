@@ -5,7 +5,7 @@ export const metadata: Metadata = {title: 'Admin', robots: {index: false, follow
 
 export default function AdminPage() {
   return (
-    <main className="min-h-screen px-6 md:px-8 pt-28 pb-20">
+    <main className="min-h-screen bg-paper text-ink px-6 md:px-8 pt-28 pb-20">
       <AdminPanel />
     </main>
   )

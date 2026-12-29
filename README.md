@@ -140,6 +140,8 @@ Al terminar el formulario, quien pidió puede agregar la fecha a su Google Calen
 
 Se entra con **zetalezcano@gmail.com**.
 
+El ingreso con Google pasa por `zetalezcano.com.ar/__/auth/` (reenviado a Firebase en `next.config.js`); en celulares se hace en la misma pestaña. Para que funcione, el cliente web de las [credenciales de Google Cloud](https://console.cloud.google.com/apis/credentials?project=zeta-web-41868) tiene que tener `https://zetalezcano.com.ar/__/auth/handler` en "URI de redireccionamiento autorizados". **Agregarla antes de publicar.**
+
 - **Pedidos:** Nuevos, Aceptados y Rechazados, con todos los datos. "Conectar mi calendario" permite que los aceptados con fecha se pasen a Google Calendar.
 - **Calendario:** vista mensual. Naranja = falta aceptar, verde = aceptado.
 - **Eventos:** crear, editar, ordenar, subir varias fotos y elegir la principal. Publicar con "Guardar y publicar".

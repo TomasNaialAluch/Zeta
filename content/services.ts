@@ -1,15 +1,19 @@
 import type {QuotePreset} from '@/lib/quote-preset'
 
+/** Las ocasiones que se pueden marcar en el formulario de cotización. */
+export const occasions = ['Evento', 'Cena en casa', 'Empresa'] as const
+export type Occasion = (typeof occasions)[number]
+
 type Photo = {src: string; alt: string; position: string}
 type Color = 'text-rojo' | 'text-oro' | 'text-verde'
 
 /** Qué se puede contratar, según la ocasión y en el orden en que ZETA quiere venderlo. */
-export const services: {name: string; text: string; cta: string; preset: QuotePreset; color: Color; photo: Photo}[] = [
+export const services: {name: string; text: string; cta: string; preset: QuotePreset & {ocasion: Occasion}; color: Color; photo: Photo}[] = [
   {
     name: 'Eventos privados y catering',
     text: 'Cumpleaños, asados y festejos. Ya cocinamos para 5 y para 150 personas.',
     cta: 'Cotizar mi evento',
-    preset: {mensaje: 'Es para un evento privado.'},
+    preset: {ocasion: 'Evento'},
     color: 'text-rojo',
     photo: {src: '/projects/rock-n-roll/zeta-26.jpg', alt: 'El cocinero atendiendo la parrilla', position: '50% 70%'},
   },
@@ -17,7 +21,7 @@ export const services: {name: string; text: string; cta: string; preset: QuotePr
     name: 'Chef en tu casa',
     text: 'Una cena pensada alrededor de tu mesa, tu espacio y tu gente.',
     cta: 'Cotizar una cena',
-    preset: {mensaje: 'Es para una cena en casa.'},
+    preset: {ocasion: 'Cena en casa'},
     color: 'text-oro',
     photo: {src: '/home/chef-en-tu-casa.jpg', alt: 'El cocinero terminando una fuente en la cocina', position: '22% 30%'},
   },
@@ -25,7 +29,7 @@ export const services: {name: string; text: string; cta: string; preset: QuotePr
     name: 'Empresas y marcas',
     text: 'Eventos corporativos, pop ups y colaboraciones, con una propuesta a medida.',
     cta: 'Cotizar para mi empresa',
-    preset: {mensaje: 'Es para una empresa o marca.'},
+    preset: {ocasion: 'Empresa'},
     color: 'text-verde',
     photo: {src: '/projects/pizza-omakase/zeta-44.jpg', alt: 'El cocinero en plena producción', position: '50% 30%'},
   },

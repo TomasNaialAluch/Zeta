@@ -14,7 +14,7 @@ export default function ContactPage() {
   // Cuál se muestra se elige en content/site.ts. La tira está apagada: ver components/contact/tira/README.md.
   if (quoteForm === 'pantalla') return <QuoteForm />
   return (
-    <main className="px-5 md:px-10 pt-28 pb-10 min-h-[100svh] flex flex-col">
+    <main className="bg-paper text-ink px-5 md:px-10 pt-28 pb-10 min-h-[100svh] flex flex-col">
       <h1 className="sr-only">Contratar un chef para tu cena privada o evento en Buenos Aires</h1>
       <p className="meta mb-10">
         HAGAMOS ALGO. — Buenos Aires, Argentina ·{' '}

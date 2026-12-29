@@ -15,7 +15,7 @@ export default function Formats() {
               <Image src={photo.src} alt={photo.alt} fill sizes="(min-width:768px) 50vw,100vw" className="object-cover" style={{objectPosition: photo.position}} />
             </div>
             <div className="flex flex-col items-start justify-center px-5 pb-[26px] pt-[22px] md:px-14 md:py-[50px]">
-              <h3 className={`t-serif text-[45px] uppercase md:text-[clamp(44px,5.28vw,76px)] ${color}`}>{name}</h3>
+              <h3 className={`t-serif text-[min(45px,12.4vw)] uppercase md:text-[clamp(38px,5.28vw,76px)] ${color}`}>{name}</h3>
               <p className="mb-[18px] mt-2.5 max-w-[520px] text-lg leading-[1.4] md:mb-6 md:mt-[18px] md:text-[22px]">{text}</p>
               <div className={`mb-[22px] max-w-[520px] border-l-4 pl-[18px] text-[17px] md:mb-7 md:text-lg ${bar}`}>
                 <h4 className="mb-1 font-serif text-[30px] leading-[1.1]">{example.title}</h4>

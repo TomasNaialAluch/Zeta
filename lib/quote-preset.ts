@@ -1,5 +1,5 @@
 /** Lo que la persona ya eligió antes de llegar al formulario de cotización. */
-export type QuotePreset = {formato?: string; mensaje?: string}
+export type QuotePreset = {ocasion?: string; formato?: string; mensaje?: string}
 
 const KEY = 'zeta-cotizar'
 

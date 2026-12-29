@@ -13,13 +13,13 @@ type PhotoProps = {
 export default function Photo({img, fill, sizes = '100vw', priority, className = ''}: PhotoProps) {
   return (
     <div
-      className={`relative overflow-hidden bg-g2 ${fill ? 'absolute inset-0' : 'w-full'} ${className}`}
+      className={`relative overflow-hidden bg-coal2 ${fill ? 'absolute inset-0' : 'w-full'} ${className}`}
       style={fill ? undefined : {aspectRatio: img.ratio}}
     >
       {img.src ? (
         <Image src={img.src} alt={img.kind} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
-        <span className="meta text-g1 absolute inset-0 grid place-items-center">{img.kind}</span>
+        <span className="absolute inset-0 grid place-items-center p-4 text-center text-soft">{img.kind}</span>
       )}
     </div>
   )
