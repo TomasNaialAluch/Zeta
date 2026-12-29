@@ -65,3 +65,7 @@ picos()
 sello('FECHA A\nCONFIRMAR', ROJO, 'sello-confirmar.png')
 sello('FECHA A\nDEFINIR', ROJO, 'sello-definir.png')
 sello('FECHA\nCONFIRMADA', VERDE, 'sello-confirmada.png')
+
+# El servidor lee su propia copia, fuera de public/ (ver lib/tarjeta.tsx).
+import shutil
+shutil.copytree('public/mails', 'assets-src/tarjeta', dirs_exist_ok=True)
