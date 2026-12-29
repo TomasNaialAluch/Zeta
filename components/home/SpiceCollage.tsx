@@ -1,31 +1,7 @@
 'use client'
 
 import {useEffect, useRef, useState} from 'react'
-
-/** Orden de arcoíris: rojos → rosa → naranjas → amarillos → verdes → marrones y negros. */
-const SPICES = [
-  'aji-rojo-fresco',
-  'aji-rojo-abundancia',
-  'aji-seco-rojo',
-  'aji-seco-pila',
-  'morron-rojo',
-  'paprika-polvo',
-  'pimienta-rosa',
-  'morron-amarillo-naranja',
-  'azafran-hebras',
-  'curcuma-polvo',
-  'morron-amarillo-apilado',
-  'oregano-hojas',
-  'morron-verde',
-  'pimientas-roja-blanca-negra',
-  'pimientas-mixtas',
-  'canela-en-rama',
-  'anis-estrella',
-  'pimienta-negra-granos',
-]
-
-/** Alturas fijas (en %) para que parezcan lomos de libros de distinto tamaño. */
-const HEIGHTS = [82, 96, 74, 100, 88, 92, 70, 98, 84, 94, 76, 100, 86, 72, 96, 80, 90, 78]
+import {HEIGHTS, SPICES} from '@/content/spices'
 
 const START_MS = 150 // negro puro antes de empezar
 const STAGGER_MS = 50 // retraso entre lomo y lomo
@@ -177,32 +153,35 @@ export default function SpiceCollage() {
   }, [revealed])
 
   return (
-    <div ref={root} aria-hidden className="spice-shelf absolute inset-0 overflow-hidden pointer-events-none">
-      <div className={`spice-tilt ${revealed ? 'is-on' : ''}`}>
-        {SPICES.map((name, i) => (
-          <div
-            key={name}
-            data-spine={i}
-            className={`spice-spine ${lit === i ? 'is-lit' : ''} ${lit !== null && lit !== i ? 'is-dim' : ''} ${blink === i ? 'is-blink' : ''}`}
-            style={{height: `${HEIGHTS[i]}%`, transitionDelay: revealed && !entered ? `${i * STAGGER_MS}ms` : '0ms'}}
-          >
-            {revealed && (
-              // Tiras ya recortadas y comprimidas (public/especias/lomos): livianas, sin pasar por el optimizador.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={`/especias/lomos/${name}.webp`}
-                alt=""
-                decoding="async"
-                draggable={false}
-                className="spice-img absolute inset-0 h-full w-full object-cover"
-              />
-            )}
-            <span className="spice-sheen" />
-          </div>
-        ))}
+    <div ref={root} className="spice-shelf absolute inset-0 overflow-clip pointer-events-none">
+      <div aria-hidden className={`spice-tilt ${revealed ? 'is-on' : ''}`}>
+        {SPICES.map((name, i) => {
+          const delay = revealed && !entered ? `${i * STAGGER_MS}ms` : '0ms'
+          return (
+            <div
+              key={name}
+              data-spine={i}
+              className={`spice-spine ${lit === i ? 'is-lit' : ''} ${lit !== null && lit !== i ? 'is-dim' : ''} ${blink === i ? 'is-blink' : ''}`}
+              style={{height: `${HEIGHTS[i]}%`, transitionDelay: delay}}
+            >
+              {revealed && (
+                // Tiras ya recortadas y comprimidas (public/especias/lomos): livianas, sin pasar por el optimizador.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`/especias/lomos/${name}.webp`}
+                  alt=""
+                  decoding="async"
+                  draggable={false}
+                  className="spice-img absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+              <span className="spice-sheen" />
+            </div>
+          )
+        })}
       </div>
       {/* oscurece abajo/izquierda para que el texto del Hero se siga leyendo */}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,#0E0E0E_12%,#0E0E0Ec4_55%,#0E0E0E18_90%)] md:bg-[linear-gradient(to_top,#0E0E0E_4%,#0E0E0Eb0_45%,#0E0E0E10_85%),linear-gradient(to_right,#0E0E0Ecc,#0E0E0E00_70%)]" />
     </div>
   )
 }

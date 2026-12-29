@@ -3,6 +3,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {gsap} from 'gsap'
 import {Flip} from 'gsap/Flip'
 import Reveal from '@/components/ui/Reveal'
+import SectionHead from '@/components/home/SectionHead'
 import ExperienceVideo from '@/components/home/ExperienceVideo'
 import type {ExperienceVideo as Video} from '@/content/experience'
 import {scrollToSection} from '@/lib/scrollToTop'
@@ -16,6 +17,9 @@ const RESIZE_S = 1 // duración de agrandar / achicar
 const RESIZE_EASE = 'power3.inOut'
 
 /**
+ * Hoy no se muestra: los videos se ven en la página de su trabajo. Para volver a ponerla,
+ * sumar <Experience videos={await getVideos()} /> en app/page.tsx.
+ *
  * Videos de un día de evento, para que el cliente vea cómo es la experiencia.
  * Compactos hasta que se les da play: el que suena se agranda (y el otro baja debajo);
  * al pausar vuelve al tamaño chico. Se reproduce uno a la vez.
@@ -56,18 +60,15 @@ export default function Experience({videos}: {videos: Video[]}) {
   if (!videos.length) return null
 
   return (
-    <section id="experience" className="px-5 md:px-10 py-10 md:py-16 border-t border-g2">
-      <div className="meta flex justify-between mb-5 md:mb-8">
-        <span>LA EXPERIENCIA</span>
-        <span>({videos.length})</span>
-      </div>
+    <section id="experience">
+      <SectionHead title="La experiencia" />
       <div
         ref={grid}
-        className={
+        className={`px-5 md:px-14 ${
           expanded
-            ? 'grid grid-cols-1 gap-6 md:gap-10 md:justify-items-center'
-            : 'grid grid-cols-2 gap-3 md:gap-10 md:grid-cols-[repeat(2,20rem)] md:justify-center'
-        }
+            ? 'grid grid-cols-1 gap-6 md:gap-10 '
+            : 'grid grid-cols-2 gap-3 md:gap-10 md:grid-cols-[repeat(2,20rem)]'
+        }`}
       >
         {videos.map((video, index) => {
           const isOpen = expanded && active === index

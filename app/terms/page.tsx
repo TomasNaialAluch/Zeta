@@ -1,4 +1,4 @@
-import {terms, termsIntro, termsTitle, termsValidity} from '@/content/terms'
+import {terms, termsIntro, termsTitle} from '@/content/terms'
 import {pageMeta} from '@/lib/seo'
 
 export const metadata = pageMeta({
@@ -10,7 +10,6 @@ export const metadata = pageMeta({
 export default function TermsPage() {
   return (
     <main className="px-5 md:px-10 pt-28 pb-16">
-      <p className="meta">{termsValidity}</p>
       <h1 className="font-serif text-5xl md:text-8xl leading-[.95] mt-6 max-w-5xl">{termsTitle}</h1>
       <p className="font-serif text-2xl md:text-3xl mt-8 max-w-3xl">{termsIntro}</p>
       <div className="mt-14">
